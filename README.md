@@ -10,11 +10,11 @@ Vorgeschichte zu [Plenum: das Spiel](https://github.com/kolkrabeofdoom/Plenum). 
 
 ![Startbild, ein Zettel, Kollege K., die Lesung und der letzte Abwasch](bilder/verdeckt.png)
 
-> **Stand:** Version 0.12.0. Alle zehn Tage und alle acht Enden sind spielbar. Für die 1.0 fehlen noch Leute, die es durchspielen und sich beschweren.
+> **Stand:** Version 1.0. Der Einsatz gilt als abgeschlossen, das Klo bleibt besetzt. Wer über etwas stolpert, schreibt es bitte als [Issue](https://github.com/kolkrabeofdoom/Verdeckt---ein-Plenum-Game/issues) auf. Amtliche Wörter sind nicht nötig.
 
 ## Spielen
 
-Am einfachsten [online](https://kolkrabeofdoom.github.io/Verdeckt---ein-Plenum-Game/). Oder herunterladen, entpacken und `index.html` im Browser öffnen. Das geht ohne Installation und ohne Netz.
+Am einfachsten [online](https://kolkrabeofdoom.github.io/Verdeckt---ein-Plenum-Game/). Oder beim [aktuellen Release](https://github.com/kolkrabeofdoom/Verdeckt---ein-Plenum-Game/releases/latest) „Source code (zip)“ herunterladen, entpacken und `index.html` im Browser öffnen. Das geht ohne Installation und ohne Netz.
 
 - **Morgens** kommt Dienstpost: Lob, Rüge und jeden Tag eine neue Vorschrift. Die alten gelten weiter.
 - **Tagsüber** liegen Zettel auf dem Klemmbrett. Tipp auf ein Wort, und es wird amtlicher. Nach rechts wischen heißt ab in den Bericht, nach links ins Katzenklo. Pfeiltasten und Knöpfe gehen auch.
