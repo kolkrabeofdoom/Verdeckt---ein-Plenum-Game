@@ -1,6 +1,6 @@
 // Passt alles zusammen? Verweise, Bilder, Versionsnummern und die Sicherheitsrichtlinie
 const fs=require('fs'),{join}=require('path'),o=join(__dirname,'..'),lies=f=>fs.readFileSync(join(o,f),'utf8'),f=[];
-const html=lies('index.html'),stil=lies('stil.css'),js=Object.fromEntries(['texte','regeln','klang','geschirr','teilen','oberflaeche'].map(n=>[n,lies(n+'.js')])),{version}=JSON.parse(lies('package.json')),k=require('./kern.js')(),kurz=version.replace(/\.0$/,'');
+const html=lies('index.html'),stil=lies('stil.css'),js=Object.fromEntries(['texte','regeln','klang','geschirr','teilen','endbild','oberflaeche'].map(n=>[n,lies(n+'.js')])),{version}=JSON.parse(lies('package.json')),k=require('./kern.js')(),kurz=version.replace(/\.0$/,'');
 const genannt=[...html.matchAll(/(?:src|href)="([^"#:]+)"/g),...stil.matchAll(/url\(([^#)]+)\)/g),...js.oberflaeche.matchAll(/"(bilder\/[\w/-]+\.webp)"/g)].map(m=>m[1].split('?')[0]);
 for(const x of genannt)if(!fs.existsSync(join(o,x)))f.push('Datei fehlt: '+x);
 for(const [,x] of js.klang.matchAll(/datei:'([^']+)'/g))if(!fs.existsSync(join(o,x)))f.push('Musik fehlt: '+x);
@@ -8,7 +8,7 @@ const bilder=fs.readdirSync(join(o,'bilder/figuren')).map(x=>x.replace('.webp','
 for(const i of gebraucht)if(!bilder.includes(i))f.push('Bild fehlt: '+i);
 for(const i of bilder)if(!gebraucht.includes(i))f.push('Bild wird nicht gebraucht: '+i);
 const v=[...html.matchAll(/\?v=([\d.]+)/g)].map(m=>m[1]);
-if(v.length!==7||v.some(x=>x!==version)||!html.includes('Version '+kurz))f.push(`Versionen passen nicht zusammen: ${v} in der Seite, ${version} in package.json`);
+if(v.length!==8||v.some(x=>x!==version)||!html.includes('Version '+kurz))f.push(`Versionen passen nicht zusammen: ${v} in der Seite, ${version} in package.json`);
 // Die Richtlinie verbietet eingebettete Skripte und Stile. Dann darf auch nirgends einer stehen, er täte einfach nichts.
 const csp=html.match(/Content-Security-Policy" content="([^"]+)"/)?.[1]||'';
 if(!/default-src 'none'/.test(csp)||/unsafe|https?:|\*/.test(csp))f.push('Richtlinie zu locker: '+csp);

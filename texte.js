@@ -510,7 +510,12 @@ zu:'Noch unter Verschluss'
 const KARTE={
 kopf:'VERDECKT 📁 {n}',tag:['🟩','🟨','🟥'],unklar:'⬜',lesung:'📖',letzter:'✍️',ende:'⬛',
 zahlen:['🚨 {n} Gefährder hergestellt','🐈‍⬛ {n} Zettel im Katzenklo','🧽 {n} Teller gespült'],
-ausgang:'Ausgang: ',adresse:'https://kolkrabeofdoom.github.io/Verdeckt---ein-Plenum-Game/'
+ausgang:'Ausgang: ',adresse:'https://kolkrabeofdoom.github.io/Verdeckt---ein-Plenum-Game/',
+/* Dasselbe als Bild. zu ist der Stempel, solange der Ausgang geheim ist, gueltig steht für jedes Ende hinter „Gültig bis“ */
+ausweis:{kopf:'DIENSTAUSWEIS',amt:'Referat 7b, Stimmung im Objekt',
+zeilen:['Name','Dienstgrad','Hergestellt','Abgespült','Im Katzenklo'],name:'Micha (Name geändert)',zahlen:['{n} Gefährder','{n} Teller','{n} Zettel'],
+bis:'Gültig bis',fuss:'Nicht im Klo liegen lassen.',zu:'Geschwärzt',
+gueltig:{abzug:'Montag, Gartenverein',behrens:'das Boot kommt',selbst:'er sich selbst findet',befoerdert:'zur Pension',manifest:'zur zweiten Auflage',raus:'zur Haustür',bleib:'heute früh um sechs',geheim:'alle auffliegen'}}
 };
 const ENDEN={
 abzug:{n:'Abgezogen',wer:'mi',c:'#8ccdf2',t:['Deine Akte war zu dünn. Ein Haus, über das nichts zu sagen ist, gibt es für die Behörde nicht. Ab Montag observierst du den Kleingartenverein Morgentau e. V. Dort soll jemensch laut über eine Hecke nachgedacht haben.','Der gute Lappen hängt noch am Haken. Niemensch benutzt ihn. Sie glauben, du kommst wieder.']},

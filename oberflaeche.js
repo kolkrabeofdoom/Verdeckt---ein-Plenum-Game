@@ -341,7 +341,7 @@ function ende(){
   <h3>Das hast du hergestellt</h3>${aktenHtml()}`;
   balken($('ende'));zeig('ende');$('ende').scrollTop=0;if(!KLANG.kennt(S.aus))KLANG.ende(['bleib','geheim'].includes(S.aus));
   $('e-enden').onclick=enden;$('e-neu').onclick=beginne;$('e-start').onclick=()=>zeig('start');
-  const lauf=S;$('e-teil').onclick=()=>{const k=$('e-karte');k.hidden=!k.hidden;$('e-teil').setAttribute('aria-expanded',!k.hidden);if(!k.hidden){teilkarte(k,offen=>ergebniskarte(lauf,offen));k.scrollIntoView({block:'nearest'})}};
+  const lauf=S;$('e-teil').onclick=()=>{const k=$('e-karte');k.hidden=!k.hidden;$('e-teil').setAttribute('aria-expanded',!k.hidden);if(!k.hidden){teilkarte(k,offen=>ergebniskarte(lauf,offen),offen=>ergebnisbild(lauf,offen),'Verdeckt-Dienstausweis');k.scrollIntoView({block:'nearest'})}};
   $('e-kopie').onclick=async()=>{
     const t=`AKTE, Objekt: besetztes Haus\n\n${S.archiv.map(a=>`Tag ${a.tag}: ${satz(a.id,a.w)}`).join('\n')||'Keine Vorkommnisse.'}\n\n${SAGT.bilanz[0]}: 0\n${SAGT.bilanz[1]}: ${hergestellt(S).length}\n\nDienstgrad: ${GRADE[S.st].n}\nAusgang: ${x.n}`;
     try{await navigator.clipboard.writeText(t);$('e-kopie').textContent='Akte kopiert'}catch{$('e-kopie').textContent='Kopieren blockiert'}
