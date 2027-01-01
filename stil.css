@@ -28,6 +28,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 #start h1{flex:none;padding:max(14px,2.4vh) 12px 0;text-align:center;font:900 clamp(56px,min(20vw,13vh),118px)/.86 var(--head);text-transform:uppercase;z-index:1}
 #start h1 span{display:inline-block;background:var(--ink);color:#fff;padding:.08em .16em .02em;transform:rotate(-2deg)}
 #start h1 small{display:block;width:max-content;margin:-4px auto 0;background:var(--gelb);font:400 clamp(20px,6vw,28px)/1 var(--head);text-transform:none;padding:6px 12px;transform:rotate(1.5deg);position:relative}
+#b-ton2{position:absolute;right:10px;bottom:10px;z-index:2;width:46px;height:46px;padding:9px;background:#fff;border:3px solid var(--ink);border-radius:50%}#b-ton2 svg{display:block;width:100%;fill:none;stroke:var(--ink);stroke-width:2.200;stroke-linecap:round;stroke-linejoin:round}
 #tuer{flex:1;min-height:0;width:100%;display:block;margin-top:-6px;overflow:visible}
 .schild{font:700 13.500px "Atkinson Hyperlegible",sans-serif;fill:#fff}
 .kritzel{font:24px var(--hand);fill:#f3ead2}.kritzel .rot{fill:#ff9d6b}
@@ -139,7 +140,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 #ende .brief{margin-top:18px;transform:rotate(-.4deg)}
 .inh>.kuehl{background:#fff;border:3px solid var(--ink);padding:12px 14px;font:22px/1.3 var(--hand);transform:rotate(.7deg);margin-top:18px}
 dialog{border:0;padding:0;margin:0 auto;width:100%;max-width:640px;height:100%;max-height:100%;overflow-y:auto;color:var(--ink);overscroll-behavior:contain}dialog::backdrop{background:#17131ac0}
-#akten{background:var(--pappe)}#regeln{background:#8ccdf2}#regeln h3+p{margin-top:8px}
+#regeln a{color:inherit;font-weight:700}#akten{background:var(--pappe)}#regeln{background:#8ccdf2}#regeln h3+p{margin-top:8px}
 .bilanz{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}.bilanz div{background:var(--ink);color:#fff;padding:12px 12px 10px;border-radius:4px}.bilanz dd{font:900 62px/.85 var(--head)}.bilanz dt{font-size:15px;line-height:1.25;margin-top:4px}.bilanz div:last-child{background:var(--rot)}
 .bilanz div{display:flex;flex-direction:column}
 .mappen{margin-top:12px;display:grid;gap:10px}.mappen li{background:var(--papier);border:3px solid var(--ink);border-radius:4px;padding:11px;display:grid;grid-template-columns:78px minmax(0,1fr);gap:12px}

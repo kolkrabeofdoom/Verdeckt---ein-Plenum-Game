@@ -3,6 +3,7 @@ const fs=require('fs'),{join}=require('path'),o=join(__dirname,'..'),lies=f=>fs.
 const html=lies('index.html'),stil=lies('stil.css'),js={texte:lies('texte.js'),regeln:lies('regeln.js'),oberflaeche:lies('oberflaeche.js')},{version}=JSON.parse(lies('package.json')),k=require('./kern.js')();
 const genannt=[...html.matchAll(/(?:src|href)="([^"#:]+)"/g),...stil.matchAll(/url\(([^#)]+)\)/g),...js.oberflaeche.matchAll(/"(bilder\/[\w/-]+\.webp)"/g)].map(m=>m[1].split('?')[0]);
 for(const x of genannt)if(!fs.existsSync(join(o,x)))f.push('Datei fehlt: '+x);
+for(const [,x] of js.oberflaeche.matchAll(/datei:'([^']+)'/g))if(!fs.existsSync(join(o,x)))f.push('Musik fehlt: '+x);
 const bilder=fs.readdirSync(join(o,'bilder/figuren')).map(x=>x.replace('.webp','')),gebraucht=[...Object.keys(k.LEUTE),...Object.values(k.ENDEN).map(e=>e.wer),'pz'];
 for(const i of gebraucht)if(!bilder.includes(i))f.push('Bild fehlt: '+i);
 for(const i of bilder)if(!gebraucht.includes(i))f.push('Bild wird nicht gebraucht: '+i);

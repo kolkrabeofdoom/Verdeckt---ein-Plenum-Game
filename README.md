@@ -10,7 +10,7 @@ Vorgeschichte zu [Plenum: das Spiel](https://github.com/kolkrabeofdoom/Plenum). 
 
 ![Startbild, ein Zettel, Dienstpost und Abwasch](bilder/verdeckt.png)
 
-> **Stand:** Version 0.1.0 ist ein Prototyp mit den ersten drei von zehn Tagen. Die anderen sieben werden derzeit observiert.
+> **Stand:** Version 0.2.0 ist ein Prototyp mit den ersten drei von zehn Tagen. Die anderen sieben werden derzeit observiert.
 
 ## Spielen
 
@@ -28,6 +28,17 @@ Michel Foucault, der andere, hat in „Überwachen und Strafen“ beschrieben, w
 
 Alle Figuren sind erfunden.
 
+## Musik
+
+Alles von der virtuellen Band **Linksradikaler Verdachtsfall**:
+
+- „Besetzt“, der Titelsong, 3:07 Minuten Ska-Punk vom Klo. **[Volle Version herunterladen](https://github.com/kolkrabeofdoom/Verdeckt---ein-Plenum-Game/raw/main/musik/Linksradikaler-Verdachtsfall-Besetzt.mp3)** (MP3, 4 MB, mit Cover und Songtext)
+- „Ist besetzt?“ läuft beim Berichteschreiben.
+- „Der gute Lappen“ läuft beim Abwasch.
+- „Großeinsatz mit Boot“ läuft, wenn Behrens kommt.
+
+Der Lautsprecher auf dem Startbild stellt alles ab. Weitergeben ist erlaubt und erwünscht, Geld damit verdienen nicht.
+
 ## Datenschutz
 
 Keine Cookies, keine Statistik, kein Konto. Die Seite lädt nur ihre eigenen Dateien und verbietet sich per Content Security Policy jede Verbindung nach draußen. Sie liegt bei GitHub Pages, und GitHub sieht wie jeder Server die IP-Adressen, die vorbeikommen. Der Spielstand liegt nur im eigenen Browser und wird beim Laden geprüft. Eine Akte über dich führen schon andere.
@@ -39,7 +50,7 @@ Kein Framework, kein Build, keine Abhängigkeiten. Was im Ordner liegt, läuft i
 - `texte.js`: Leute, Zettel, Dienstpost, Nachtszenen und Enden. Wer etwas dazuschreiben will, braucht nur diese Datei. Über jedem Abschnitt steht, wie es geht.
 - `regeln.js`: Regeln, Spielstand und ganz oben die Stellschrauben für das Gleichgewicht
 - `oberflaeche.js`, `index.html` und `stil.css`: was mensch sieht, hört und antippt
-- `bilder/` und `schriften/`
+- `bilder/`, `schriften/` und `musik/`: Welches Stück wann läuft, steht oben in `oberflaeche.js`. `Linksradikaler-Verdachtsfall-Besetzt.mp3` ist zum Mitnehmen, das Spiel selbst braucht die Datei nicht.
 - `tests/`: passt auf, dass alles zusammenpasst
 
 ## Tests
@@ -55,6 +66,6 @@ npm run balance   # Wie Partien je nach Spielweise ausgehen
 
 Der Code steht unter der [GNU Affero General Public License, Version 3](LICENSE). Du darfst ihn nutzen, verändern und weitergeben. Wer eine veränderte Fassung weitergibt oder online anbietet, muss deren Quelltext unter derselben Lizenz offenlegen.
 
-**Bilder und Musik** stehen unter [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de), der [volle Text](lizenzen/CC-BY-NC-SA-4.0.txt) liegt bei. Nenne bei den Bildern kolkrabeofdoom und „Verdeckt: ein Plenum-Game“, verweise auf die Lizenz und mach Änderungen kenntlich. Geld verdienen darf mensch damit nicht. Musik kommt später, von Linksradikaler Verdachtsfall.
+**Bilder und Musik** stehen unter [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de), der [volle Text](lizenzen/CC-BY-NC-SA-4.0.txt) liegt bei. Nenne bei der Musik Linksradikaler Verdachtsfall und bei den Bildern kolkrabeofdoom, jeweils mit „Verdeckt: ein Plenum-Game“, verweise auf die Lizenz und mach Änderungen kenntlich. Geld verdienen darf mensch damit nicht.
 
 **Schriften:** Londrina Solid, Atkinson Hyperlegible, Courier Prime und Patrick Hand stehen unter der SIL Open Font License 1.1, die Texte liegen in [`lizenzen/`](lizenzen).

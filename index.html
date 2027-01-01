@@ -8,18 +8,19 @@
 <title>Verdeckt: ein Plenum-Game</title>
 <meta name="description" content="Satirisches Papierkram-Spiel auf Deutsch: Micha ist verdeckter Ermittler im besetzten Haus. Tagsüber macht er aus harmlosen Leuten Gefährder, nachts spült er ab und wird langsam Teil des Hauses. Im Browser, fürs Handy gemacht.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<!-- Bilder: kolkrabeofdoom, CC BY-NC-SA 4.0, https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de
+<!-- Bilder: kolkrabeofdoom, Musik: Linksradikaler Verdachtsfall, beides CC BY-NC-SA 4.0, https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de
      Die Nummer hinter den Dateinamen ist die Version. Sie sorgt dafür, dass nach einem Update niemensch alte und neue Dateien mischt. -->
-<link rel="stylesheet" href="stil.css?v=0.1.0">
-<script src="texte.js?v=0.1.0" defer></script>
-<script src="regeln.js?v=0.1.0" defer></script>
-<script src="oberflaeche.js?v=0.1.0" defer></script>
+<link rel="stylesheet" href="stil.css?v=0.2.0">
+<script src="texte.js?v=0.2.0" defer></script>
+<script src="regeln.js?v=0.2.0" defer></script>
+<script src="oberflaeche.js?v=0.2.0" defer></script>
 </head>
 <body>
 <main>
 
 <section id="start" class="view on" tabindex="-1" aria-label="Start">
   <div class="klo">
+    <button type="button" id="b-ton2"></button>
     <h1><span>Verdeckt</span> <small>ein Plenum-Game</small></h1>
     <svg id="tuer" viewBox="0 0 400 470" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Eine Klotür im besetzten Haus, das Schild zeigt Besetzt. Über die Tür guckt Micha mit Sonnenbrille, darunter seine Stiefel. Davor sitzt Foucault, die Katze, und sieht dich an."></svg>
   </div>
@@ -65,7 +66,7 @@
     <h3>Nachts: der Abwasch</h3>
     <p>Wisch die Teller mit dem Finger sauber. Neben dir steht, wer heute am meisten von dir abbekommen hat. Je freundlicher du bist, desto mehr bist du hier zu Hause, und desto schlechter kannst du über diese Person lügen.</p>
     <h3>Und wem gehört das?</h3>
-    <p>Allen. Der Code steht unter der AGPL, die Bilder unter CC BY-NC-SA. Gespeichert wird nur in deinem Browser. Das ist Version 0.1.0, ein Prototyp mit drei von zehn Tagen.</p>
+    <p>Allen. Der Code steht unter der AGPL, Bilder und Musik unter CC BY-NC-SA. Es spielt Linksradikaler Verdachtsfall, und es liegt alles auf <a href="https://github.com/kolkrabeofdoom/Verdeckt---ein-Plenum-Game" target="_blank" rel="noopener">GitHub</a>. Gespeichert wird nur in deinem Browser. Das ist Version 0.2.0, ein Prototyp mit drei von zehn Tagen.</p>
     <div class="kn"><button type="button" class="go zu">Zurück</button></div>
   </div>
 </dialog>

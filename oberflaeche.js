@@ -37,6 +37,54 @@ const KLANG={
   ende:gut=>(gut?[330,392,494]:[294,247,196]).forEach((f,i)=>setTimeout(()=>ton(f,.3),i*170))
 };
 
+/* ---------- Musik ----------
+   Ein Stück je Lage, von Linksradikaler Verdachtsfall. Lagen ohne Stück bleiben still. Wer wechselt, hört das alte ausklingen.
+   von und bis: Schleife in Sekunden, genau auf Taktanfängen. Beim ersten Mal läuft das Stück ab Anfang, danach springt es von bis zu von zurück.
+   Ohne beides läuft es ganz durch und fängt wieder an, mit einmal:1 ist danach Ruhe. */
+const MUSIK={
+  titel:{datei:'musik/besetzt.mp3',laut:.55},
+  tag:{datei:'musik/ist-besetzt.mp3',laut:.3,von:9.34698,bis:78.53893},
+  nacht:{datei:'musik/der-gute-lappen.mp3',laut:.4,von:5.40798,bis:60.25968},
+  behrens:{datei:'musik/grosseinsatz.mp3',laut:.5,einmal:1}
+};
+const spieler={};let laeuft=null;
+/* Ganze Lieder spielt der Browser selbst ab */
+function lied(m){
+  const a=Object.assign(new Audio(m.datei),{loop:!m.einmal,volume:m.einmal?m.laut:0});let uhr,soll=false,vorbei=false;a.onended=()=>{vorbei=true};
+  /* Gezählt statt gemessen: Auf dem iPhone lässt sich die Lautstärke nicht verstellen, und sonst käme das Ausblenden nie an */
+  const halt=()=>{clearInterval(uhr);a.pause();if(m.einmal)a.currentTime=0;a.volume=m.einmal?m.laut:0};
+  const blende=ziel=>{const von=a.volume;let n=0;clearInterval(uhr);uhr=setInterval(()=>{a.volume=klemm(von+(ziel-von)*++n/20,0,1);if(n<20)return;clearInterval(uhr);if(!soll)halt()},45)};
+  return{get spielt(){return soll&&(vorbei||!a.paused)},an(){soll=true;vorbei=false;a.play().then(()=>{if(!soll)halt();else if(!m.einmal)blende(m.laut)}).catch(()=>{})},aus(sofort){soll=false;vorbei=false;if(sofort)halt();else blende(0)}};
+}
+/* Schleifen laufen über Web Audio, denn nur das springt ohne Lücke zurück. Ohne Server geht das nicht, dann spielt der Browser sie wie ein Lied. */
+function schleife(m){
+  let ton=null,holt=null,quelle=null,g,ersatz=null,soll=false,schon=false;
+  const los=()=>{
+    if(!soll||quelle||!ton)return;
+    g=ac.createGain();g.gain.setValueAtTime(.001,ac.currentTime);g.gain.linearRampToValueAtTime(m.laut,ac.currentTime+1.2);g.connect(ac.destination);
+    quelle=ac.createBufferSource();Object.assign(quelle,{buffer:ton,loop:true,loopStart:m.von,loopEnd:m.bis});quelle.connect(g);quelle.start(0,schon?m.von:0);schon=true;
+  };
+  return{get spielt(){return soll&&(ersatz?ersatz.spielt:!!quelle&&ac.state==='running')},
+    an(){
+      soll=true;if(ersatz)return ersatz.an();
+      try{ac??=new(window.AudioContext||webkitAudioContext)();ac.resume()}catch{return}
+      holt??=fetch(m.datei).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>ac.decodeAudioData(b)).then(b=>{ton=b}).catch(()=>{ersatz=lied(m);if(soll)ersatz.an()});
+      los();holt.then(los);
+    },
+    aus(sofort){
+      soll=false;if(ersatz)return ersatz.aus(sofort);if(!quelle)return;
+      const t=ac.currentTime,d=sofort?.03:.9;g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(.0001,t+d);quelle.stop(t+d);quelle=null;
+    }};
+}
+const lage=()=>view==='start'||view==='ende'?view==='ende'&&MUSIK[S?.aus]?S.aus:'titel':$('spiel').dataset.welt==='haus'?'nacht':'tag';
+function musik(){
+  const still=M.leise||document.hidden,l=still?null:lage(),m=MUSIK[l];
+  if(laeuft&&laeuft!==l){spieler[laeuft].aus(still);laeuft=null}
+  if(!m)return;
+  spieler[l]??=m.bis?schleife(m):lied(m);laeuft=l;
+  if(!spieler[l].spielt)spieler[l].an(); /* Browser erlauben Musik erst nach einem Tippen, siehe ganz unten */
+}
+
 /* ---------- Bilder ---------- */
 /* Foucaults Pupillen sind extra, weil sie sich bewegen */
 const katze=(k='')=>`<svg class="katze ${k}" viewBox="0 0 822 826" preserveAspectRatio="${k?'xMidYMin slice':'xMidYMax meet'}" aria-hidden="true"><image width="822" height="826" href="bilder/figuren/ka.webp"/><g transform="scale(5.1) translate(-16.800 -9)"><g class="pup"><path d="M76.1 50.7q6.400 14.600 0 29.200q-6.400-14.600 0-29.200ZM127.5 50.9q6.400 14.600 0 29.200q-6.400-14.600 0-29.200Z" fill="#000"/></g></g></svg>`;
@@ -69,6 +117,7 @@ let view='start';
 function zeig(v){
   view=v;for(const i of ['start','spiel','ende'])$(i).classList.toggle('on',i===v);
   if(v==='start')startbild();
+  musik();
   $(v).focus({preventScroll:true});
 }
 function startbild(){
@@ -79,7 +128,7 @@ const auf=d=>{if(!d.open)d.showModal();d.scrollTop=0};
 const buehne=$('buehne');
 /* Baut die Bühne neu auf. welt: amt (Klo) oder haus (Küche) */
 function baue(welt,klasse,html){
-  $('spiel').dataset.welt=welt;buehne.className=klasse;buehne.innerHTML=html;buehne.scrollTop=0;balken(buehne);anzeigen();
+  $('spiel').dataset.welt=welt;buehne.className=klasse;buehne.innerHTML=html;buehne.scrollTop=0;balken(buehne);anzeigen();musik();
 }
 const PHASE={post,bericht,pruefen,fuehrung,nacht,schlaf};
 function weiter(){merk();if(S.aus)ende();else{if(view!=='spiel')zeig('spiel');PHASE[S.phase]()}}
@@ -264,7 +313,7 @@ function ende(){
   <div class="kn"><button type="button" class="go" id="e-neu">Noch mal von vorn</button><button type="button" class="go alt" id="e-kopie">Akte kopieren</button><button type="button" class="go alt" id="e-start">Startseite</button></div>
   <p class="klein">${neuE?'Neues Ende.':'Kennst du schon.'} ${M.enden.length} von ${Object.keys(ENDEN).length} gefunden.</p>
   <h3>Das hast du hergestellt</h3>${aktenHtml()}`;
-  balken($('ende'));zeig('ende');$('ende').scrollTop=0;KLANG.ende(S.aus==='zeugnis');
+  balken($('ende'));zeig('ende');$('ende').scrollTop=0;if(!MUSIK[S.aus]||M.leise)KLANG.ende(S.aus==='zeugnis');
   $('e-neu').onclick=beginne;$('e-start').onclick=()=>zeig('start');
   $('e-kopie').onclick=async()=>{
     const t=`AKTE, Objekt: besetztes Haus\n\n${S.archiv.map(a=>`Tag ${a.tag}: ${satz(a.id,a.w)}`).join('\n')||'Keine Vorkommnisse.'}\n\n${SAGT.bilanz[0]}: 0\n${SAGT.bilanz[1]}: ${hergestellt(S).length}\n\nAusgang: ${x.n}`;
@@ -276,8 +325,8 @@ function ende(){
 const beginne=()=>{S=neu();gesagt='';fort=false;weiter()};
 $('b-los').onclick=()=>{if(S&&!S.aus)weiter();else beginne()};
 $('b-vorn').onclick=e=>{const b=e.currentTarget;if(b.dataset.sicher)beginne();else{b.dataset.sicher=1;b.textContent='Wirklich?'}};
-const tonwort=()=>{$('b-ton').textContent=M.leise?'Ton an':'Ton aus'};
-$('b-ton').onclick=()=>{M.leise=!M.leise;tonwort();merk();ton(440)};
+const tonwort=()=>{$('b-ton').textContent=M.leise?'Ton an':'Ton aus';$('b-ton2').setAttribute('aria-label',M.leise?'Ton einschalten':'Ton ausschalten');$('b-ton2').innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l6 5V4L7 9Z" fill="${I}"/>${M.leise?'<path d="M17 9l5 6M22 9l-5 6"/>':'<path d="M17 8.500q3 3.500 0 7M20 6q5 6 0 12"/>'}</svg>`};
+$('b-ton').onclick=$('b-ton2').onclick=()=>{M.leise=!M.leise;tonwort();merk();musik();ton(440)};
 const menue=()=>{$('b-haus').hidden=view==='start';auf($('regeln'))};
 $('b-regeln').onclick=$('b-menue').onclick=menue;
 $('b-haus').onclick=()=>{$('regeln').close();zeig('start')};
@@ -288,6 +337,8 @@ addEventListener('keydown',e=>{
 tonwort();startbild();
 /* Die übrigen Bilder schon mal holen, danach braucht das Spiel kein Netz mehr */
 addEventListener('load',()=>{for(const i of [...Object.keys(LEUTE),'be']){const b=new Image();b.src=`bilder/figuren/${i}.webp`}});
+/* Musik: Pause, wenn die Seite im Hintergrund ist. Verweigert der Browser den Start, klappt es beim nächsten Tippen. */
+for(const x of ['visibilitychange','click','pointerup','keydown'])addEventListener(x,musik);
 /* Für Tests und Neugierige in der Browserkonsole */
-window.__verdeckt={get S(){return S},set S(x){S=x},M,weiter};
+window.__verdeckt={spieler,get S(){return S},set S(x){S=x},M,weiter};
 }
