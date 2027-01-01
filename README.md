@@ -1,5 +1,7 @@
 # Verdeckt: ein Plenum-Game
 
+**[Jetzt spielen](https://kolkrabeofdoom.github.io/Verdeckt---ein-Plenum-Game/)**, direkt im Browser, auch auf dem Handy.
+
 Ein satirisches Papierkram-Spiel für das Handy. Du bist Micha, verdeckter Ermittler im besetzten Haus. Tagsüber schreibst du Berichte für die Behörde, auf dem Klo, denn nur das lässt sich abschließen. Nachts spülst du ab und wirst langsam Teil des Hauses.
 
 Jeder Bericht macht aus harmlosen Leuten Gefährder. Aus „Ulla strickt einen Schal“ wird „Ulla produziert in Serie Textilien zur Vermummung“. Steht zu wenig drin, zieht die Behörde dich ab. Steht zu viel drin, kommt Behrens. Foucault, die Katze, sieht alles.
@@ -12,7 +14,7 @@ Vorgeschichte zu [Plenum: das Spiel](https://github.com/kolkrabeofdoom/Plenum). 
 
 ## Spielen
 
-Herunterladen, entpacken, `index.html` im Browser öffnen. Das geht ohne Installation und ohne Netz.
+Am einfachsten [online](https://kolkrabeofdoom.github.io/Verdeckt---ein-Plenum-Game/). Oder herunterladen, entpacken und `index.html` im Browser öffnen. Das geht ohne Installation und ohne Netz.
 
 - **Morgens** kommt Dienstpost: Lob, Rüge und jeden Tag eine neue Vorschrift. Die alten gelten weiter.
 - **Tagsüber** liegen Zettel auf dem Klemmbrett. Tipp auf ein Wort, und es wird amtlicher. Nach rechts wischen heißt ab in den Bericht, nach links ins Katzenklo. Pfeiltasten und Knöpfe gehen auch.
@@ -28,7 +30,7 @@ Alle Figuren sind erfunden.
 
 ## Datenschutz
 
-Keine Cookies, keine Statistik, kein Konto. Die Seite lädt nur ihre eigenen Dateien und verbietet sich per Content Security Policy jede Verbindung nach draußen. Der Spielstand liegt nur im eigenen Browser und wird beim Laden geprüft. Eine Akte über dich führen schon andere.
+Keine Cookies, keine Statistik, kein Konto. Die Seite lädt nur ihre eigenen Dateien und verbietet sich per Content Security Policy jede Verbindung nach draußen. Sie liegt bei GitHub Pages, und GitHub sieht wie jeder Server die IP-Adressen, die vorbeikommen. Der Spielstand liegt nur im eigenen Browser und wird beim Laden geprüft. Eine Akte über dich führen schon andere.
 
 ## Aufbau
 
