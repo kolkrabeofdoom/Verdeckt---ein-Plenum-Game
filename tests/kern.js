@@ -2,7 +2,7 @@
 const fs=require('fs'),vm=require('vm'),{join}=require('path');
 module.exports=()=>{
   const o=join(__dirname,'..'),lies=f=>fs.readFileSync(join(o,f),'utf8');
-  const namen='LEUTE,TAGE,GRADE,FRAGEN,STUFEN,ZETTEL,VORSCHRIFTEN,POST,MASSNAHMEN,FUEHRUNG,EREIGNISSE,AUSSCHUSS,LESUNG,NAECHTE,TELLER,SAGT,ENDEN,ZEUGNIS,MASS,VERBOTEN,PRUEFUNG,neu,gelesen,tippe,lege,hole,gewicht,summe,satz,kern,wer,stand,ampel,bekannt,vorschriften,aussicht,einreichen,benenne,ereignis,beschuldige,nachEreignis,zurueck,stehe,naechster,gestanden,gruende,gespuelt,antworte,schlafe,zeile,szeneJetzt,stufenwort,hergestellt,heil,hoechste';
+  const namen='LEUTE,TAGE,GRADE,FRAGEN,STUFEN,NEBENPOST,KICKER,kicker,kickere,nebenpost,ZETTEL,VORSCHRIFTEN,POST,MASSNAHMEN,FUEHRUNG,EREIGNISSE,AUSSCHUSS,LESUNG,NAECHTE,TELLER,SAGT,ENDEN,ZEUGNIS,MASS,VERBOTEN,PRUEFUNG,neu,gelesen,tippe,lege,hole,gewicht,summe,satz,kern,wer,stand,ampel,bekannt,vorschriften,aussicht,einreichen,benenne,ereignis,beschuldige,nachEreignis,zurueck,stehe,naechster,gestanden,gruende,gespuelt,antworte,schlafe,zeile,szeneJetzt,stufenwort,hergestellt,heil,hoechste';
   return vm.runInNewContext(lies('texte.js')+lies('regeln.js')+`;({${namen}})`,{console,Object,Array,Number,JSON,Math,Set,String});
 };
 // Spielt eine Partie. wahl entscheidet: zettel(s,z)→[w0,w1,'akte'|'weg'], und optional fuehrung, ereignis, ausschuss, lesung, antwort
@@ -14,6 +14,7 @@ module.exports.partie=(k,wahl,jeder=()=>{},ab)=>{
     switch(s.phase){
     case 'post':k.gelesen(s);break;
     case 'bericht':{
+      if(k.kicker(s))k.kickere(s);
       const z=s.zettel[s.i],max=k.hoechste(s,z.id),[a,b,wo]=(k.TAGE[s.tag-1].letzter?h.letzter:h.zettel)(s,z,k);
       [a,b].forEach((ziel,p)=>{ziel=Math.min(ziel,max);for(let i=0;i<3&&z.w[p]!==ziel;i++)k.tippe(s,p)});
       k.lege(s,wo);break}

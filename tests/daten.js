@@ -1,5 +1,5 @@
 // Statische Prüfung der Texte
-const k=require('./kern.js')(),{LEUTE,TAGE,GRADE,FRAGEN,STUFEN,ZETTEL,VORSCHRIFTEN,POST,MASSNAHMEN,FUEHRUNG,EREIGNISSE,AUSSCHUSS,LESUNG,NAECHTE,TELLER,SAGT,ENDEN,ZEUGNIS}=k,f=[];
+const k=require('./kern.js')(),{LEUTE,TAGE,GRADE,FRAGEN,STUFEN,NEBENPOST,KICKER,ZETTEL,VORSCHRIFTEN,POST,MASSNAHMEN,FUEHRUNG,EREIGNISSE,AUSSCHUSS,LESUNG,NAECHTE,TELLER,SAGT,ENDEN,ZEUGNIS}=k,f=[];
 const alt=/\b(man|jemand(en|em)?|niemand(en|em)?)\b/i,neu=/\b([jn]ie|je)?mensch(en)?\b/i,neuAmt=/\b(jemensch|niemensch)/i;
 // Alles, was das Haus sagt, und alles, was die Behörde sagt
 const haus=[],amt=[];
@@ -35,7 +35,9 @@ for(const i in LEUTE)if(!['mi','ka','pu'].includes(i)&&LESUNG[i]?.length!==3)f.p
 for(const i in LEUTE){if(MASSNAHMEN[i]?.length!==2&&!['ka','pu'].includes(i))f.push('Maßnahme fehlt: '+i);if(!LEUTE[i].ab&&!FUEHRUNG[i])f.push('Führung fehlt: '+i)}
 if(!(VORSCHRIFTEN.length>=TAGE.filter(t=>!t.lesung&&!t.letzter).length&&POST.lage.length>=TAGE.length&&POST.knopf.length>=TAGE.length&&POST.schwund.length>=TAGE.length&&NAECHTE.length>=TAGE.length))f.push('Nicht jeder Tag hat Post, Vorschrift und Nacht');
 VORSCHRIFTEN.forEach(v=>{if(!k.PRUEFUNG[v.p])f.push('Vorschrift ohne Prüfung: '+v.p)});
-sammle([GRADE,FRAGEN],haus,'einweisung');
+sammle([GRADE,FRAGEN,KICKER],haus,'einweisung');sammle([NEBENPOST.map(x=>x.t),POST.fuss],amt,'nebenpost');
+if(POST.fuss.length!==TAGE.length)f.push('Jeder Tag braucht eine Unterschrift');
+NEBENPOST.forEach(x=>{if(!(x.tag>1&&x.tag<=TAGE.length)&&!(LEUTE[x.wer]&&[1,2].includes(x.stufe)))f.push('Nebenpost kommt nie an: '+x.t.slice(0,40))});
 if(Object.keys(GRADE).join()!==Object.keys(STUFEN).join())f.push('Jeder Dienstgrad braucht Text in texte.js und Zahlen in regeln.js');
 sammle([SAGT,TELLER,ENDEN,POST.lage,FUEHRUNG.frage,FUEHRUNG.hinweis,FUEHRUNG.keiner],haus,'spiel');
 sammle([MASSNAHMEN,VORSCHRIFTEN,ZEUGNIS.akte,ZEUGNIS.heim,ZEUGNIS.ruegen,Object.keys(LEUTE).map(i=>FUEHRUNG[i]||'')],amt,'amt');

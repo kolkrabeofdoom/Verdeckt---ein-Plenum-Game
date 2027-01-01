@@ -43,6 +43,8 @@ const dran=(s,...phasen)=>phasen.includes(s.phase);
 const ohneBericht=()=>({urteil:null,verstoss:[],mass:[],fehlt:0});
 const bekannt=s=>Object.keys(LEUTE).filter(i=>(LEUTE[i].ab||1)<=s.tag&&i!=='pu');
 const grund=id=>ZETTEL[id].g??MASS.grund;
+/* Was heute sonst noch in der Dienstpost steht */
+const nebenpost=s=>NEBENPOST.filter(x=>x.tag===s.tag||s.post.mass.some(([i,st])=>i===x.wer&&st===x.stufe)).map(x=>x.t);
 const gewicht=z=>grund(z.id)+MASS.stufe*summe(z.w);
 const satz=(id,w)=>ZETTEL[id].t.replace(/\{([01])\}/g,(_,i)=>ZETTEL[id].w[i][w[i]]);
 const kern=(id,w)=>satz(id,w).replace(/\bK\. /g,'K.\u00a0').split('. ')[0].replace(/\.$/,'')+'.'; /* nur der erste Satz, zum Zitieren */
@@ -61,7 +63,7 @@ const austeilen=s=>{s.zettel=tagVon(s).leute.map(i=>({id:fassung(s,i,s.tag),w:[0
 
 function neu(st='plan'){
   const s={v:1,st,tag:1,phase:'post',akte:MASS.akte,zuhause:MASS.zuhause,punkte:{},vorher:{},nah:[],zettel:[],i:0,archiv:[],weg:[],ruegen:0,
-    post:ohneBericht(),morgen:null,nacht:null,fuehrung:null,antwort:null,verraten:null,gekuendigt:false,lesung:[],aus:null};
+    post:ohneBericht(),morgen:null,nacht:null,fuehrung:null,antwort:null,verraten:null,gekuendigt:false,gekickert:false,lesung:[],aus:null};
   austeilen(s);return s;
 }
 function gelesen(s){
@@ -88,6 +90,9 @@ function lege(s,wo){
   const offen=s.zettel.findIndex(z=>!z.wo);
   if(offen>=0)s.i=offen;else if(tagVon(s).letzter)abgeben(s);else s.phase='pruefen';
 }
+/* Noa und Karim liegen vor dem letzten Zettel. Für die Akte sind sie nicht vorhanden. */
+const kicker=s=>dran(s,'bericht')&&!!tagVon(s).kicker&&!s.gekickert&&s.zettel.filter(z=>!z.wo).length===1;
+const kickere=s=>{if(kicker(s))s.gekickert=true};
 const hole=(s,i)=>{if(!dran(s,'pruefen'))return;s.i=i;s.zettel[i].wo=null;s.phase='bericht'};
 const gemeldet=s=>s.zettel.filter(z=>z.wo==='akte');
 /* So dick wird die Akte, wenn alles so abgegeben wird. Der Zettel auf dem Tisch zählt mit. */
@@ -230,7 +235,7 @@ function heil(l){
       zettel:liste(l.zettel,x=>zettel(x,y=>({wo:nur(y.wo,[null,'akte','weg'])}))),i:0,
       archiv:liste(l.archiv,alt),weg:liste(l.weg,alt),
       ruegen:g(l.ruegen,0,99),post:post(l.post),morgen:null,nacht:null,fuehrung:l.fuehrung==null?null:l.fuehrung==='keiner'?'keiner':person(l.fuehrung),
-      antwort:null,verraten:l.verraten==null?null:person(l.verraten),gekuendigt:l.gekuendigt===true,
+      antwort:null,verraten:l.verraten==null?null:person(l.verraten),gekuendigt:l.gekuendigt===true,gekickert:l.gekickert===true,
       lesung:liste(l.lesung||[],x=>{const e={tag:g(x.tag,1,TAGE.length),id:zettel(x,()=>({})).id,alt:w(x.alt),w:w(x.w),ja:nur(x.ja,[null,true,false])};if(!Array.isArray(LESUNG[wer(e.id)])||!summe(e.alt)||e.w.some((v,i)=>v>e.alt[i]))throw 0;return e},MASS.lesung),aus:null};
     if(s.zettel.length!==t.leute.length||s.zettel.some((x,i)=>wer(x.id)!==t.leute[i])||!!s.lesung.length&&!t.lesung&&!t.letzter)return null;
     if(t.lesung?!['post','lesung','nacht','schlaf'].includes(phase):phase==='lesung')return null;

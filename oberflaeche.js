@@ -46,7 +46,18 @@ $('tuer').innerHTML=`
 <text x="277" y="271.500" text-anchor="middle" class="schild">BESETZT</text>
 <image x="92" y="146" width="122" height="129" href="bilder/figuren/pz.webp" transform="rotate(-4 150 210)"/>
 <g class="kritzel"><text x="90" y="308" transform="rotate(-5 90 308)">${SAGT.tuer[0]}</text><text x="250" y="176" transform="rotate(7 250 176)">${SAGT.tuer[1]}</text><text x="236" y="350" transform="rotate(-3 236 350)" class="rot">${SAGT.tuer[2]}</text><text x="262" y="376" transform="rotate(-3 262 376)">${SAGT.tuer[3]}</text></g>
+<g class="rolle"><path d="M222 431h98l5 37q-54 5-108 0Z" fill="#fff" stroke="${I}" stroke-width="4" stroke-linejoin="round"/><path d="M221 462h100" stroke="#a5c6b9" stroke-width="2" stroke-dasharray="5 4"/><text x="271" y="445" text-anchor="middle">${SAGT.klopapier[0]}</text><text x="271" y="457" text-anchor="middle">${SAGT.klopapier[1]}</text></g>
 <svg x="6" y="318" width="152" height="152" viewBox="0 0 822 826" overflow="visible"><image width="822" height="826" href="bilder/figuren/ka.webp"/><g transform="scale(5.1) translate(-16.800 -9)"><g class="pup"><path d="M76.1 50.7q6.400 14.600 0 29.200q-6.400-14.600 0-29.200ZM127.5 50.9q6.400 14.600 0 29.200q-6.400-14.600 0-29.200Z" fill="#000"/></g></g></svg>`;
+
+/* Anklopfen. Geht beliebig oft, aber irgendwann ist das Klopapier alle. */
+let geklopft=0,rufUhr;
+$('tuer').addEventListener('click',()=>{
+  KLANG.ton(150,.07,'sine',.35,80);
+  const n=++geklopft,d=new Date(),silvester=d.getMonth()===11&&d.getDate()===31||d.getMonth()===0&&d.getDate()===1,t=n===3&&silvester?SAGT.neujahr:SAGT.klopf[n],r=$('ruf');
+  if(!t)return;
+  r.textContent=t;r.hidden=false;clearTimeout(rufUhr);rufUhr=setTimeout(()=>{r.hidden=true},3200);
+  if(n===Math.max(...Object.keys(SAGT.klopf))){q('#tuer .rolle').classList.add('da');KLANG.papier()}
+});
 
 /* ---------- Ansichten ---------- */
 let view='start';
@@ -81,7 +92,7 @@ function baue(welt,klasse,html){
   if(wo!==null)(wo&&$(wo)||buehne).focus({preventScroll:true});
 }
 const PHASE={post,bericht,pruefen,fuehrung,ereignis:ereignis_,ausschuss,lesung,nacht,schlaf};
-function weiter(){schritt++;merk();if(S.aus)ende();else{if(view!=='spiel')zeig('spiel');const f=frageJetzt();if(f)frage(f);else PHASE[S.phase]()}}
+function weiter(){schritt++;merk();if(S.aus)ende();else{if(view!=='spiel')zeig('spiel');const f=frageJetzt();if(f)frage(f);else if(kicker(S))kickern();else PHASE[S.phase]()}}
 
 /* ---------- Thorsten fragt durch die Klotür ---------- */
 const blind=()=>!!STUFEN[S.st].blind; /* In der Sonderlage erklärt niemensch etwas */
@@ -132,8 +143,9 @@ const ruege=p=>VORSCHRIFTEN.find(v=>v.p===p).ruege;
 function post(){
   const p=S.post,n=p.fehlt,t=S.tag-1,v=VORSCHRIFTEN[t],brief=POST.brief[S.tag],ruegen=p.verstoss.map(x=>'Rüge: '+ruege(x));
   const text=brief?[...brief.slice(0,1),...ruegen,...brief.slice(1)]:[POST[p.urteil],...ruegen,n?POST.fehlt[+(n>1)].replace('{n}',n):'',POST.schwund[t]].filter(Boolean);
+  text.push(...nebenpost(S));
   baue('amt','post',`<h2 class="tag">Tag ${S.tag}<small>${TAGE[t].titel}</small></h2><p class="erzaehlt">${POST.lage[t]}</p>
-  <article class="brief"><header><b>${POST.kopf}</b><span>${POST.vermerk}</span></header>${text.map(t=>`<p${t.startsWith('Rüge')?' class="ruege"':''}>${t}</p>`).join('')}${massnahmen(p.mass)}${v?`<div class="vorschrift"><b>${POST.neu}</b><p>${v.t}</p></div>`:''}<footer>${POST.fuss}</footer></article>
+  <article class="brief"><header><b>${POST.kopf}</b><span>${POST.vermerk}</span></header>${text.map(t=>`<p${t.startsWith('Rüge')?' class="ruege"':''}>${t}</p>`).join('')}${massnahmen(p.mass)}${v?`<div class="vorschrift"><b>${POST.neu}</b><p>${v.t}</p></div>`:''}<footer>${POST.fuss[S.tag-1]}</footer></article>
   <div class="leiste"><button type="button" class="go" id="b-auf">${POST.knopf[t]}</button></div>`);
   if(t)KLANG.papier();
   $('b-auf').onclick=()=>{KLANG.papier();gelesen(S);weiter()};
@@ -158,7 +170,21 @@ function bericht(){
   <div class="leiste zwei"><button type="button" class="go alt" id="b-weg">Ins Katzenklo</button><button type="button" class="go rot" id="b-akt">${letzter?'Abschicken':'In den Bericht'}</button></div>`);
   if(klopft)KLANG.klopfen();gesagt='';
   $('b-weg').onclick=()=>ab('weg');$('b-akt').onclick=()=>ab('akte');
-  antippbar(spitzZu);ziehen($('zettel'));
+  antippbar(spitzZu);ziehen($('zettel'),ab);
+}
+/* Noa und Karim: Was mensch auch versucht, der Zettel bleibt liegen. Weiter geht es nur im Keller. */
+const tisch=`<svg viewBox="2 16 108 90" aria-hidden="true"><path d="M18 62l-6 40M94 62l6 40" stroke="${I}" stroke-width="7" stroke-linecap="round"/><path d="M6 34h100l-8 34H14Z" fill="#8a5a2b" stroke="${I}" stroke-width="4" stroke-linejoin="round"/><path d="M16 39h80l-5 20H21Z" fill="#3f9a5b"/><path d="M56 39v20" stroke="#fff" stroke-width="2"/><g stroke="${I}" stroke-width="3" stroke-linecap="round"><path d="M32 22v46M48 22v46M64 22v46M80 22v46"/></g><g stroke="${I}" stroke-width="2"><path d="M28 43h8v10h-8ZM60 43h8v10h-8Z" fill="#d1281e"/><path d="M44 43h8v10h-8ZM76 43h8v10h-8Z" fill="#8ccdf2"/></g><circle cx="57" cy="53" r="3.500" fill="#fff" stroke="${I}" stroke-width="1.500"/></svg>`;
+function kickern(){
+  const k=KICKER;let n=0;
+  baue('amt','bericht',`<div class="wand">${klebe()}${katze('lugt da')}</div>
+  <div class="brett"><article id="zettel"><div class="foto"><span class="bildnis">${tisch}</span><div><h2>${k.n}</h2><p>${k.s}</p></div></div><p class="satz">${k.zettel.replace(/\{([01])\}/g,(_,p)=>`<span class="wort s0" role="button" tabindex="0" data-p="${p}">${k.w[p]}</span>`)}</p><b id="druck" aria-hidden="true"></b></article></div>
+  <p id="tipp" role="status"></p>
+  <div class="leiste zwei"><button type="button" class="go alt" id="b-akt">In den Bericht</button><button type="button" class="go" id="b-mit">${k.mit}</button></div>`);
+  const sag=t=>{KLANG.nein();$('tipp').textContent=t};
+  antippbar(w=>{if(gezogen)return;w.classList.remove('zittert');void w.offsetWidth;w.classList.add('zittert');sag(k.wort[n++%k.wort.length])});
+  ziehen($('zettel'),wo=>{const e=$('zettel'),d=$('druck');d.className='';d.textContent='';e.style.transition='transform .25s cubic-bezier(.3,1.5,.5,1)';e.style.transform='';sag(k[wo])});
+  $('b-akt').onclick=()=>ablage('akte');
+  $('b-mit').onclick=()=>{KLANG.antwort();gesagt=k.danach;kickere(S);weiter()};
 }
 function spitzZu(w,p){
   if(fort||gezogen)return;
@@ -167,7 +193,7 @@ function spitzZu(w,p){
   if(r!=='ok'){KLANG.nein();t.textContent=r==='hand'?SAGT.hand.replace('{n}',LEUTE[wer(z.id)].n):SAGT.voll}else{KLANG.tippen();if(S.tag===1&&!S.archiv.length&&!blind())t.textContent=SAGT.tipp2;else if([SAGT.hand.split('.')[0],SAGT.voll].some(x=>t.textContent.startsWith(x)))t.textContent=''}
   anzeigen();merk();
 }
-let streu=0;
+let streu=0,ablage=null; /* ablage: wohin Wischen und Pfeiltasten gerade führen */
 function ab(wo){
   if(fort||S.phase!=='bericht'||!$('zettel'))return;fort=true;
   const e=$('zettel'),d=$('druck');d.textContent=wo==='akte'?'Erfasst':'Nie passiert';d.className=wo;e.style.transition='';e.style.transform='';
@@ -178,8 +204,8 @@ function ab(wo){
 }
 /* Wischen. Ein kurzer Tipp auf ein Wort bleibt ein Tipp, erst nach ein paar Pixeln hängt der Zettel am Finger. */
 let gezogen=false;
-function ziehen(e){
-  let z=null;
+function ziehen(e,f){
+  let z=null;ablage=f;
   e.onpointerdown=p=>{if(z)return;gezogen=false;if(!fort&&!p.button)z={id:p.pointerId,x:p.clientX,dx:0}};
   e.onpointermove=p=>{
     if(!z||p.pointerId!==z.id)return;z.dx=p.clientX-z.x;
@@ -191,7 +217,7 @@ function ziehen(e){
     if(!z||p.pointerId!==z.id)return;const dx=z.dx,ok=gezogen&&p.type==='pointerup'&&Math.abs(dx)>Math.min(100,e.offsetWidth*.28);z=null;
     setTimeout(()=>gezogen=false);
     if(!gezogen)return;const d=$('druck');d.style.opacity='';
-    if(ok)return ab(dx>0?'akte':'weg');
+    if(ok)return f(dx>0?'akte':'weg');
     d.className='';d.textContent='';e.style.transition='transform .25s cubic-bezier(.3,1.5,.5,1)';e.style.transform='';
   };
 }
@@ -289,7 +315,7 @@ for(const d of ['akten','regeln','sammlung'])$(d).addEventListener('click',e=>{i
 /* ---------- Ende ---------- */
 function zeugnis(){
   const z=ZEUGNIS;
-  return `<article class="brief"><header><b>Dienstliche Beurteilung</b><span>${POST.kopf}</span></header><p>${stufenwort(z.akte,S.akte)}</p><p>${stufenwort(z.heim,S.zuhause)}</p><p>${z.ruegen[Math.min(2,S.ruegen)]}</p><footer>${POST.fuss}</footer></article>`;
+  return `<article class="brief"><header><b>Dienstliche Beurteilung</b><span>${POST.kopf}</span></header><p>${stufenwort(z.akte,S.akte)}</p><p>${stufenwort(z.heim,S.zuhause)}</p><p>${z.ruegen[Math.min(2,S.ruegen)]}</p><footer>${POST.fuss[S.tag-1]}</footer></article>`;
 }
 const woran=()=>`<div class="kuehl"><b>${SAGT.woran}</b>${gruende(S).map(i=>`<p>${SAGT.gruende[i].replace('{n}',LEUTE[S.verraten]?.n||'')}</p>`).join('')}</div>`;
 /* Alle Enden, die gefundenen mit Namen */
@@ -336,7 +362,7 @@ $('b-regeln').onclick=$('b-menue').onclick=menue;$('b-enden').onclick=enden;
 $('b-haus').onclick=()=>{$('regeln').close();zeig('start')};
 addEventListener('keydown',e=>{
   if(view!=='spiel'||S?.phase!=='bericht'||e.altKey||e.ctrlKey||e.metaKey||q('dialog[open]')||e.repeat)return;
-  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();ab(e.key==='ArrowLeft'?'weg':'akte')}
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();if($('zettel'))ablage(e.key==='ArrowLeft'?'weg':'akte')}
 });
 /* Zwei offene Tabs: Wer zurückkommt, spielt mit dem weiter, was zuletzt gespeichert wurde, statt es zu überschreiben */
 function abgleich(){

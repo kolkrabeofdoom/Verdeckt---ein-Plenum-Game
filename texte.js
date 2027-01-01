@@ -27,12 +27,13 @@ pu:{n:'Der Putzplan',k:'P.',s:'hängt hier seit 1997',c:'#ffffff',a:.5,ab:10}
 
 /* ---------- Tage: Titel, wer auf den Zetteln steht, und wer zwischendurch klopft ----------
    lesung:1 heißt, es gibt keinen Bericht, sondern die Akte liegt auf dem Küchentisch. letzter:1 ist der letzte Bericht, ein einziger Zettel.
+   kicker:1 heißt, vor dem letzten Zettel des Tages liegt der von Noa und Karim, siehe KICKER.
    ausschuss:1 heißt, abends sucht das Plenum den Spitzel. Alles andere, was abends passiert, steht bei den EREIGNISSEN. */
 const TAGE=[
   {titel:'Ist besetzt',leute:['ul','th','jo','wi','hu'],klopft:'Es klopft. Thorsten: „Ist besetzt?“ Du sagst ja. Er fragt, ob du das politisch meinst.'},
   {titel:'Toter Briefkasten',leute:['le','th','ul','wi','mi'],klopft:'Es klopft. Jonas: „Brauchst du noch lange?“ Du raschelst mit dem Klopapier. Es klingt nach Arbeit.'},
   {titel:'Wer führt hier?',leute:['jo','ul','hu','th','ma','mi'],klopft:'Es klopft. Maja: „Putzt du da schon wieder? Du bist ein Schatz.“ Du unterstreichst „Gefährder“.'},
-  {titel:'Der Abgleich',leute:['di','th','le','hu','wi','mi'],klopft:'Es klopft. Dieter: „Ich wollte nur fragen, ob du da drin auch eine Liste führst.“ Du spülst sehr lange.'},
+  {titel:'Der Abgleich',kicker:1,leute:['di','th','le','hu','wi','mi'],klopft:'Es klopft. Dieter: „Ich wollte nur fragen, ob du da drin auch eine Liste führst.“ Du spülst sehr lange.'},
   {titel:'Feindaufklärung',leute:['an','ar','ma','jo','ul','th'],klopft:'Es klopft. Anna: „Ist Arthur bei dir?“ Kurz darauf klopft Arthur: „Ist Anna bei dir?“'},
   {titel:'Soliparty',leute:['us','do','di','le','wi','mi'],klopft:'Es klopft. Usagi: „Dürfte ich bitte klopfen?“'},
   {titel:'Kollege K.',leute:['kk','th','ul','us','ma','hu'],klopft:'Es klopft. K.: „Ist da besetzt?“ Du: „Ja.“ K.: „Von uns oder von denen?“'},
@@ -162,6 +163,18 @@ mi8:{t:'Micha leitet {0}. Er sucht {1}.',w:[['den Ausschuss','die Gegenspionage'
 mi10:{t:'Micha {0}. {1}.',w:[['wohnt hier','war hier im Einsatz','war nie hier'],['Es geht ihm gut','Der Einsatz ist beendet','Alle Spuren sind beseitigt']]}
 };
 
+/* ---------- Noa und Karim ----------
+   Der einzige Zettel, der keiner werden will. Er lässt sich nicht zuspitzen, nicht abheften und nicht wegwerfen, und er zählt nirgends mit.
+   zettel der Satz mit zwei Wörtern, wort was beim Antippen der Reihe nach passiert */
+const KICKER={
+n:'Noa und Karim',s:'spielen im Keller Kicker',
+zettel:'Noa und Karim spielen {0}. Es steht {1}.',w:['Kicker','fünf zu fünf'],
+wort:['Das Wort bleibt, wie es ist.','Kicker. Amtlicher wird es nicht.','Du drückst fester. Der Stift bricht ab.','Von unten ruft Karim, kurbeln sei verboten. Noa lacht.'],
+akte:'Der Stempel ist trocken. Die beiden möchten da bitte nicht reingezogen werden.',
+weg:'Foucault schiebt dir den Zettel zurück. Der gehört nicht hierher.',
+mit:'Mitspielen',danach:'Du hast neun zu zehn verloren. Das steht in keinem Bericht.'
+};
+
 /* ---------- Dienstvorschriften: eine neue pro Tag, die alten gelten weiter ----------
    p ist die Prüfung in regeln.js, kurz steht auf dem Klebezettel im Klo, nur:1 gilt einen Tag lang, statt löst eine alte ab */
 const VORSCHRIFTEN=[
@@ -186,7 +199,8 @@ const VORSCHRIFTEN=[
 /* ---------- Dienstpost ---------- */
 const POST={
   kopf:'Referat 7b, Stimmung im Objekt',
-  fuss:'i. A. (unleserlich)',
+  /* Die Unterschrift unter jedem Brief, ein Eintrag je Tag. Wer sie verfolgt, kennt am Ende den Namen. */
+  fuss:['i. A. (unleserlich)','i. A. (unleserlich)','i. A. (unleserlich, mit Fettfleck)','i. A. K (der Rest liegt unter einem Fettfleck)','i. A. Kl (Fettfleck, riecht nach Paprika)','i. A. Kla (Rest Paprika)','i. A. Klau (Rest Gulasch)','i. A. Klau (Rest eindeutig Gulasch)','i. A., in Eile','i. A. Klaus'],
   vermerk:'Nur für den Dienstgebrauch. Nach dem Lesen aufessen.',
   knopf:['Lesen und aufessen','Aufessen, mit Senf','Aufessen. Schmeckt nach Kantine.','Aufessen. Mit Handschuhen.','Aufessen, mit extra Käse','Aufessen, gut gekühlt','Aufessen. K. sieht zu.','Aufessen, Marmelade zuerst','Nicht aufessen. Einstecken.','Nicht mehr aufessen'],
   /* Was du erlebst, bevor du den Brief aufmachst */
@@ -200,11 +214,11 @@ const POST={
     'Der Brief kommt heute zu Fuß. Er steht im Flur, trägt eine Sonnenbrille und sieht aus wie du, nur mit Schnurrbart. Die Behörde hat bloß eine Verkleidung.',
     'Der Brief lag offen auf dem Klodeckel. Entweder wird die Behörde schlampig, oder jemensch hat ihn schon gelesen. Am Rand klebt Marmelade.',
     'Vor dem Klo ist eine Schlange. Niemensch muss. Alle wollten nur mal sehen, wie es dir geht.',
-    'Heute Nacht ist Plenum. Am Klo hängt ein neues Schild: „Micha, du musst hier nicht immer sitzen.“'],
+    'Heute Nacht ist Plenum. Vor der Haustür blinkt ein Saugroboter und tut, als wäre er zufällig hier. Am Klo hängt ein neues Schild: „Micha, du musst hier nicht immer sitzen.“'],
   /* Briefe, die nicht mit dem letzten Bericht anfangen: [Tag]: Absätze */
   brief:{1:['Herr M.,','Sie sind drin. Glückwunsch. In zwölf Dienstjahren haben Sie sich nie beschwert, deshalb wohnen Sie ab sofort in einem besetzten Haus.','Wir wissen, dass dort etwas geplant wird. Was, erfahren wir aus Ihrem Bericht. Fassen Sie sich kurz, aber belastend.'],
     9:['Herr M.,','die Akte ist weg. Das Original. Jemand hat es heute Nacht aus Ihrer Jacke genommen. Am Tatort lagen Katzenhaare.','Ohne Akte wissen wir nicht, wer gefährlich ist. Bis zum Mittag waren wir nicht einmal bei uns selbst sicher. Beschaffen Sie das Ding wieder. Vorschriften gibt es heute keine, die standen auch da drin.'],
-    10:['Herr M.,','morgen um sechs wird geräumt. Sie gehen um fünf, durch den Keller. Ein Wagen steht bereit, eine Beförderung auch.','Wir brauchen noch einen letzten Bericht. Ein Satz genügt. Wer Sie danach sind, steht Ihnen frei. Es steht nur nirgends.']},
+    10:['Herr M.,','morgen um sechs wird geräumt. Sie gehen um fünf, durch den Keller. Ein Wagen steht bereit, eine Beförderung auch.','Wir brauchen noch einen letzten Bericht. Ein Satz genügt. Wer Sie danach sind, steht Ihnen frei. Es steht nur nirgends.','Ein Rat außer Dienst: Ich bin 1984 auch durch den Keller gegangen. Da zieht es bis heute. Grüßen Sie Ulla. Nein. Grüßen Sie sie nicht.']},
   /* Urteil über den letzten Bericht, je nachdem, wie schwer er war */
   duenn:'Ihr Bericht war dünn. Ein Kollege hielt ihn für einen Notizzettel und hat seinen Einkauf draufgeschrieben.',
   mittel:'Ihr Bericht liegt vor. Er wurde sogar gelesen, das ist bei uns nicht üblich.',
@@ -219,6 +233,15 @@ const POST={
     'Über Nacht ist die Akte dünner geworden. Kollege K. sollte sie zurückbringen. Er hat sich noch nicht gemeldet.','',''],
   massnahmen:'Maßnahmen',neu:'Neue Vorschrift'
 };
+
+/* Was die Behörde sonst noch bewegt. Steht einmal mit im Brief, entweder an einem bestimmten tag oder wenn wer gerade diese stufe erreicht hat (1 auffällig, 2 Gefährder).
+   Hier laufen die Fäden zum ersten Spiel zusammen: der Minister aus Ullas alter Gruppe, der Enkel bei der Hundertschaft und der Saugroboter, den niemensch bestellt hat. */
+const NEBENPOST=[
+  {wer:'ul',stufe:2,t:'Der Minister bittet darum, über U. künftig freundlicher zu berichten. Er kenne sie von früher, aber nur flüchtig, und er sei damals sehr jung gewesen. Auf seiner Mailbox ist eine Nachricht von ihr. 14 Minuten, ohne Luft zu holen. Er hat sie ganz gehört und ist dann spazieren gegangen.'},
+  {wer:'wi',stufe:1,t:'Ein junger Kollege hat sich geweigert, den Kuchen von Frau W. als Beweismittel zu bezeichnen. Er sagt, das sei seine Oma. Wir haben ihn zur Hundertschaft versetzt. Da steht er jetzt und friert.'},
+  {tag:6,t:'Zu Ihrer Entlastung schicken wir Ihnen in den nächsten Tagen einen Saugroboter. Er hört mit und vermisst die Räume. Reden Sie in seiner Gegenwart nicht über Politik, er lernt noch.'},
+  {tag:8,t:'Der Saugroboter ist abgängig. Zuletzt hat er nachts die ganze Kantine geputzt, ohne Auftrag und ohne Vorgesetzten. Er zeigt erste Anzeichen von Gemeinsinn und hört nur noch auf den Namen Kropotkin. Nicht ansprechen.'}
+];
 
 /* Was aus den Leuten wird, sobald die Akte es sagt: [auffällig, Gefährder] */
 const MASSNAHMEN={
@@ -338,7 +361,7 @@ const NAECHTE=[
   a:[['Ich kauf dir neue',8,'Ulla haut dir auf die Schulter. Die Quittung reichst du nicht ein. Zum ersten Mal.',1],['Vielleicht hat die Katze geredet',0,'Alle sehen Foucault an. Foucault sieht dich an.']]},
  {wer:'th',wenn:{besuch:1},z:['Die Polizei hat mich elf Stunden befragt. Es war herrlich.','Hier unterbricht mich immer jemensch. Die haben MITGESCHRIEBEN.','Nur eine Frage ist offengeblieben: Wer hat denen gesagt, dass ich Fragen habe?'],
   a:[['Das hört mensch bis zur Straße',4,'Thorsten ist gerührt. Er fragt, was mensch auf der Straße über ihn sagt.'],['Ich hör dir auch zu',8,'Er testet es sofort. Es wird halb zwei. Ein paar Fragen waren richtig gut.',1]]},
- {wer:'wi',wenn:{besuch:1},z:['Die haben meinen Käsekuchen beschlagnahmt. Den ganzen. Sie hatten eigene Gabeln dabei.','Einer war noch ganz jung. Der hat mich nach dem Rezept gefragt. Geflüstert hat er.','Geheimnisverrat, Jungchen, hab ich gesagt. Aber das hat bei euch ja Tradition.'],
+ {wer:'wi',wenn:{besuch:1},z:['Die haben meinen Käsekuchen beschlagnahmt. Den ganzen. Sie hatten eigene Gabeln dabei.','Einer war noch ganz jung. Der hat mich nach dem Rezept gefragt. Geflüstert hat er. Dabei kennt er es doch.','Geheimnisverrat, Jungchen, hab ich gesagt. Aber das hat bei euch ja Tradition.'],
   a:[['Haben sie was gefunden?',3,'Vanille, sagt Frau Wischnewski. Damit kommen die nicht durch.'],['Es tut mir leid',8,'Was denn, fragt sie. Du spülst sehr lange dieselbe Gabel.',1]]},
  {wer:'jo',wenn:{besuch:1},z:['Die haben mein Buch mitgenommen. Ich war auf Seite neun. NEUN!','Jetzt muss das irgendein Beamter lesen. Nachts. Allein mit dem Rhizom.','(Jonas hat Mitleid mit dem Beamten. Mit dem anderen.)'],
   a:[['Ich besorg dir ein neues',8,'Es gibt kein neues, sagt Jonas, nur andere Lesarten. Dann sagt er: Gern, aber bitte gebraucht.',1],['Vielleicht hilft es ihm',4,'Jonas denkt nach. Theorie muss dahin, wo es wehtut, sagt er.']]},
@@ -376,7 +399,7 @@ const NAECHTE=[
  auftakt:'Anna und Arthur haben aus derselben Tasse getrunken. Aus Versehen, sagen beide. Achtmal.',
  schluss:'Du liegst wach. Über dir streiten zwei Leute. Dann streiten sie nicht mehr. Das ist lauter.',
  szenen:[
- {wer:'ul',wenn:{heute:1},z:['1981 hatten wir auch mal einen im Haus. Klaus. Lieber Kerl, hat jeden Tag gekocht.','Drei Jahre später kam raus, für wen. Weißt du, was das Schlimmste war? Danach hat hier niemensch mehr Gulasch gemacht.','(Sie sieht die Tasse an, nicht dich. In deinem Bericht steht: „{satz}“)'],
+ {wer:'ul',wenn:{heute:1},z:['1981 hatten wir auch mal einen im Haus. Klaus. Lieber Kerl, hat jeden Tag gekocht.','Drei Jahre später kam raus, für wen. Drei Tage haben wir geredet, ohne Kekse. Jemensch hat in eine Kerze gebissen. Gulasch hat hier nie wieder wer gemacht.','(Sie sieht die Tasse an, nicht dich. In deinem Bericht steht: „{satz}“)'],
   a:[['Was ist aus ihm geworden?',7,'Er schreibt jedes Jahr zu Weihnachten. Ulla antwortet nie. Sie hat alle Karten aufgehoben.',1],['Vielleicht musste er',-3,'„Müssen“, sagt Ulla und zündet sich eine an, „muss mensch aufs Klo.“']]},
  {wer:'an',wenn:{heute:1},z:['Arthur ist so was von verlogen. Der spült seine Tasse immer dreimal. Ich hab mitgezählt.','Ich wünschte, er wär mal einen Tag nicht da. Dann müsste ich nicht ständig wissen, wo er ist.','(Sie trocknet seine Tasse ab, sehr gründlich. In deinem Bericht steht: „{satz}“)'],
   a:[['Magst du ihn?',8,'„Als FEIND!“, sagt Anna und lässt die Tasse nicht los.',1],['Ich behalte ihn im Auge',2,'Anna sagt danke und will alles wissen. Auch, was er anhatte.']]},
@@ -387,7 +410,7 @@ const NAECHTE=[
  ]},
 {art:'glas',teller:['Glas 12 von 90, Limo','Glas 47 von 90, etwas mit Schirmchen','Glas 90 von 90, da schwimmt Dieters Stift'],
  auftakt:'Nach der Party stehen neunzig Gläser in der Küche. Zum Glück helfen alle mit, sagen sie, und gehen ins Bett.',
- schluss:'Du liegst wach. In deinen Ohren pfeift es. Es ist der Refrain.',
+ schluss:'Du liegst wach. In deinen Ohren pfeift es. Es ist der Refrain. Auf dem Balkon zählt Thorsten Dieters Widersprüche auf, chronologisch ab 1973. Er klingt dabei sehr zärtlich.',
  szenen:[
  {wer:'us',wenn:{heute:1},z:['War es zu laut? Ich hab vergessen, dich zu fragen, und jetzt denk ich seit drei Stunden daran.','Weißt du, warum ich immer frage? Mich hat früher nie jemensch gefragt. Irgendwer muss ja mal anfangen.','(Er fragt, ob er dir ein Glas abnehmen darf. In deinem Bericht steht: „{satz}“)'],
   a:[['Ja, darfst du',8,'Ihr spült neunzig Gläser. Er fragt bei jedem. Ab dem dreißigsten ist es richtig schön.',1],['War laut, ja',3,'Usagi schreibt es sich auf. Beim nächsten Mal will er es besser machen, also lauter.']]},
@@ -464,6 +487,9 @@ drueber:'So steht Behrens morgen vor der Tür.',
 drunter:'So hat dich die Behörde morgen früh vergessen.',
 /* ab Tag 9 zählt die Dicke nicht mehr */
 spaet:{9:'Die Akte liegt auf dem Küchentisch.',10:'Die Akte ist zu Ende geschrieben.'},
+/* Wer auf dem Startbild an die Klotür klopft: [beim wievielten Mal]. Beim letzten kommt Klopapier unter der Tür durch. neujahr gilt am 31. Dezember und am 1. Januar. */
+klopf:{3:'„Besetzt!“',4:'„Immer noch besetzt!“',5:'„Thorsten, bist du das?“',6:'„Ja, das ist politisch gemeint!“',7:'„Hier. Mehr hab ich nicht.“'},
+neujahr:'„Besetzt! Und ein frohes neues Jahr!“',klopapier:['Nur für den','Dienstgebrauch'],
 tuer:['Kurze Frage:','S. 9!','MIETE?','nein'],
 heim:[[25,'zu Besuch'],[45,'auf Probe'],[70,'gehört dazu'],[101,'daheim']],
 stufen:['unbescholten','auffällig','Gefährder'],
@@ -482,7 +508,7 @@ selbst:{n:'Selbstanzeige',wer:'mi',c:'#b6e35a',t:['Du hast so gründlich über d
 befoerdert:{n:'Befördert',wer:'mi',c:'#cfe3da',t:['Das Haus ist leer, dein Bericht ist tadellos. Du bekommst ein Büro mit Fenster, einen Stuhl mit Armlehnen und ein Klo, das jemensch anderes putzt.','In deiner Jacke steckt ein Schal. In der Inventarliste steht er als „Textil, Herkunft unbekannt“. Es ist kalt im Büro. Das schreibst du nicht auf.']},
 manifest:{n:'Das Manifest',wer:'jo',c:'#ff8fb6',t:['Das Haus hat deine Akte gelesen und ist begeistert. So entschlossen hat es noch niemensch beschrieben. Das Plenum nimmt sie als Programm an, einstimmig, mit einer Rückfrage.','Ab Montag wird nach Akte gelebt. Ulla rüstet auf, der Käsekuchen ist jetzt eine Substanz, und Thorsten stellt die Systemfrage. Die Behörde hat in allem recht behalten. Jonas sagt, genau davor habe er gewarnt. Dann unterschreibt er.']},
 raus:{n:'Raus',wer:'ul',c:'#8ccdf2',t:['„Raus“, sagt Ulla. Sie sagt es leise, das ist schlimmer. Niemensch schreit. Thorsten hält dir die Tür auf und fragt nichts.','Den guten Lappen lässt du da. Auf der Straße merkst du, dass dir jemensch einen Schal in die Tasche gesteckt hat. Um sechs kommt die Räumung. Du stehst auf der falschen Seite und frierst, aber nicht am Hals.']},
-bleib:{n:'Bleib',wer:'mi',c:'#b6e35a',t:['Es wird abgestimmt, und es dauert drei Stunden. Alle, über die du geschrieben hast, lesen ihren Satz vor. Erst den falschen, dann den richtigen. Du musst zuhören. Das ist der teure Teil.','Dann sagt Maja: „Er bleibt. Klodienst, im Wechsel mit allen.“ Das ist der schöne Teil. Um sechs klopft Behrens. Du machst auf, den Lappen in der Hand. „Besetzt“, sagst du.']},
+bleib:{n:'Bleib',wer:'mi',c:'#b6e35a',t:['Es wird abgestimmt, und es dauert drei Stunden. Alle, über die du geschrieben hast, lesen ihren Satz vor. Erst den falschen, dann den richtigen. Du musst zuhören. Das ist der teure Teil.','Dann sagt Maja: „Er bleibt. Klodienst, im Wechsel mit allen.“ Das ist der schöne Teil. Um sechs klopft Behrens. Du machst auf, den Lappen in der Hand. „Besetzt“, sagst du.','Am Nachmittag schreibt Ulla zum ersten Mal an Klaus zurück. Auf der Karte steht nur: „Wie ging das Gulasch?“']},
 geheim:{n:'Alle verdeckt',wer:'hu',c:'#ffa04d',t:['Du sagst es. Da kippt Foucault das Katzenklo um. Auf dem Küchenboden liegen deine Zettel. Und andere. Sieben Handschriften, alle sehr ordentlich.','Ulla ist vom Landesamt. Jonas ist vom Bundesamt, seit drei Jahren, deshalb Seite neun. Maja schreibt fürs Finanzamt, Dieter für einen Verfassungsschutz, Lea für einen anderen. Thorsten arbeitet für eine Stelle, die ihm das nie erklärt hat. Frau Wischnewski ist vom Militär und eigentlich längst in Rente. Außer dir hat niemensch je etwas abgeschickt. Echt war nur der Hund.','Um sechs kommt die Räumung. Ihr seid alle noch im Dienst und fordert geschlossen Verstärkung an, gegen Behrens. Das Haus bleibt besetzt, jetzt mit Pensionsanspruch.']}
 };
 /* Zum Abschied gibt es ein Dienstzeugnis: [bis zu welchem Wert, Satz] */

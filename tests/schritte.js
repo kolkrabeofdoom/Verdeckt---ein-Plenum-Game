@@ -1,6 +1,6 @@
 // Jeder Spielschritt zur falschen Zeit oder doppelt darf nichts ändern. So schadet kein Doppeltipp und kein verspäteter Aufruf.
 const assert=require('assert'),lade=require('./kern.js'),k=lade(),f=new Set();
-const SCHRITTE={post:['gelesen'],bericht:['tippe','lege'],pruefen:['hole','einreichen'],fuehrung:['benenne'],ereignis:['ereignis','nachEreignis'],ausschuss:['beschuldige','nachEreignis'],lesung:['zurueck','stehe','naechster'],nacht:['gespuelt','antworte'],schlaf:['schlafe']};
+const SCHRITTE={post:['gelesen'],bericht:['tippe','lege','kickere'],pruefen:['hole','einreichen'],fuehrung:['benenne'],ereignis:['ereignis','nachEreignis'],ausschuss:['beschuldige','nachEreignis'],lesung:['zurueck','stehe','naechster'],nacht:['gespuelt','antworte'],schlaf:['schlafe']};
 const WERT={tippe:0,lege:'akte',hole:0,benenne:'ul',ereignis:0,beschuldige:'ul',zurueck:0,stehe:false,antworte:0},alle=[...new Set(Object.values(SCHRITTE).flat())];
 const gesehen=new Set(),kopie=s=>JSON.parse(JSON.stringify(s)),pruef=(s,n,was)=>{const a=kopie(s),b=kopie(s);try{k[n](b,WERT[n])}catch(e){f.add(`${was}: ${n} stürzt ab, ${e.message}`);return}try{assert.deepStrictEqual(kopie(b),a)}catch{f.add(`${was}: ${n} ändert den Stand`)}};
 const schau=s=>{

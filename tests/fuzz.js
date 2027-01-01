@@ -1,5 +1,5 @@
 // Zufallspartien und zerstörte Spielstände: Nichts darf abstürzen, und jeder echte Stand muss das Speichern überleben
-const lade=require('./kern.js'),k=lade(),r=n=>Math.random()*n|0,N=+process.argv[2]||4000,enden={},szenen=new Set(),zettel=new Set(),f=new Set();
+const lade=require('./kern.js'),k=lade(),r=n=>Math.random()*n|0,N=+process.argv[2]||4000,enden={},szenen=new Set(),zettel=new Set(),beilagen=new Set(),f=new Set();
 const aus=(...a)=>()=>a[r(a.length)];
 const wahl={zettel:()=>[r(3),r(3),r(3)?'akte':'weg'],fuehrung:aus('keiner','ul','th','ka','hu','mi'),ereignis:aus(0,1),ausschuss:s=>aus('keiner',...k.bekannt(s))(),lesung:()=>r(3)>0,antwort:aus(0,1),letzter:()=>[r(2),0,r(4)?'akte':'weg']};
 /* Wer nur würfelt, fliegt früh raus. Deshalb hält der Rest der Partien die Akte in der Mitte und kommt bis zum Plenum. */
@@ -10,6 +10,8 @@ for(let i=0;i<N;i++){
   const s=lade.partie(k,{...art[i%4],st:Object.keys(k.STUFEN)[r(4)]},s=>{phasen.add(s.phase);
     if(!(s.akte>=0&&s.akte<=100&&s.zuhause>=0&&s.zuhause<=100))f.add('Wert außerhalb: '+s.akte+' '+s.zuhause);
     for(const z of s.zettel)zettel.add(z.id);
+    if(s.phase==='post')for(const t of k.nebenpost(s))beilagen.add(t);
+    if(k.kicker(s)){const v=JSON.stringify(s),t=JSON.parse(v);k.kickere(t);t.gekickert=false;if(JSON.stringify(t)!==v)f.add('Noa und Karim sind in die Akte geraten')}
     if(s.aus)return;
     if(s.phase==='nacht'){szenen.add(s.tag+k.szeneJetzt(s).wer+s.nacht.szene);for(const n of[0,1,2])if(/[{}]|undefined|„“/.test(k.zeile(s,n)[1]))f.add('Platzhalter offen: '+k.zeile(s,n)[1])}
     const t=JSON.stringify(s),h=k.heil(JSON.parse(t));
@@ -33,6 +35,7 @@ const alle=k.NAECHTE.reduce((a,n)=>a+n.szenen.length,0);
 /* „Bleib“ braucht Absicht, das prüft balance.js */
 for(const i in k.ENDEN)if(!enden[i]&&i!=='bleib')f.add('Ende nie erreicht: '+i);
 if(szenen.size<alle)f.add(`Nur ${szenen.size} von ${alle} Nachtszenen erreicht, es fehlen `+k.NAECHTE.flatMap((n,t)=>n.szenen.map((x,i)=>(t+1)+x.wer+i)).filter(x=>!szenen.has(x)));
+for(const x of k.NEBENPOST)if(!beilagen.has(x.t))f.add('Nebenpost nie gesehen: '+x.t.slice(0,40));
 for(const i in k.ZETTEL)if(!zettel.has(i))f.add('Zettel nie gesehen: '+i);
 console.log(`${N} Partien`,enden,`| ${szenen.size} von ${alle} Szenen | ${N} kaputte Stände: ${ok} geflickt, ${weg} verworfen`);
 if(f.size){console.log('✗ '+[...f].slice(0,20).join('\n  '));process.exitCode=1}else console.log('Hält');

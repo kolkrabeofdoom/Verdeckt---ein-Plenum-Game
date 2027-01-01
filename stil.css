@@ -30,6 +30,9 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 #start h1 small{display:block;width:max-content;margin:-4px auto 0;background:var(--gelb);font:400 clamp(20px,6vw,28px)/1 var(--head);text-transform:none;padding:6px 12px;transform:rotate(1.5deg);position:relative}
 #b-ton2{position:absolute;right:10px;bottom:10px;z-index:2;height:46px;min-width:46px;padding:0 9px;display:flex;align-items:center;gap:7px;background:#fff;border:3px solid var(--ink);border-radius:23px;font:400 20px/1 var(--head)}#b-ton2.wartet{background:var(--gelb);padding-right:14px}#b-ton2 svg{display:block;flex:none;width:22px;height:22px;fill:none;stroke:var(--ink);stroke-width:2.200;stroke-linecap:round;stroke-linejoin:round}
 #tuer{flex:1;min-height:0;width:100%;display:block;margin-top:-6px;overflow:visible}
+#tuer{cursor:pointer;touch-action:manipulation}.ruf{height:0;width:100%;position:relative;z-index:2}
+#ruf{position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);width:max-content;max-width:92%;background:#fff;border:3px solid var(--ink);border-radius:6px;padding:7px 12px;font:400 20px/1.1 var(--head);text-align:center}#ruf::after{content:"";position:absolute;left:50%;top:100%;margin-left:-7px;border:7px solid #0000;border-top:11px solid var(--ink);border-bottom:0}
+.rolle{opacity:0;transform:translateY(-44px)}.rolle.da{opacity:1;transform:none;transition:transform .7s ease-out,opacity .1s}.rolle text{font:700 10px var(--amtlich);fill:#1d3a8f}
 .schild{font:700 13.500px "Atkinson Hyperlegible",sans-serif;fill:#fff}
 .kritzel{font:24px var(--hand);fill:#f3ead2}.kritzel .rot{fill:#ff9d6b}
 .guck{animation:guck 7s ease-in-out infinite}
@@ -111,6 +114,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 
 /* Bildnisse */
 .bildnis{position:relative;display:flex;justify-content:center;align-items:flex-end}
+.foto .bildnis>svg{height:100%;width:auto}
 .bildnis img,.bildnis .katze{pointer-events:none;display:block;flex:none;height:100%;width:auto}
 .balken{position:absolute;left:16%;right:16%;top:var(--auge);height:17%;transform:translateY(-50%) rotate(-2deg);background:#000}
 .st2 .balken::after{content:"Gefährder";position:absolute;left:50%;top:270%;transform:translate(-50%,0) rotate(-7deg);background:var(--rot);color:#fff;font:400 15px/1 var(--head);padding:4px 7px 3px}
