@@ -1,11 +1,11 @@
 {
   "name": "verdeckt-ein-plenum-game",
-  "version": "0.2.0",
+  "version": "0.9.0",
   "private": true,
   "license": "AGPL-3.0-only AND CC-BY-NC-SA-4.0 AND OFL-1.1",
   "description": "Satirisches Papierkram-Spiel über einen verdeckten Ermittler im besetzten Haus",
   "scripts": {
-    "test": "node tests/dateien.js && node tests/daten.js && node tests/fuzz.js && node tests/balance.js",
+    "test": "node tests/dateien.js && node tests/daten.js && node tests/fuzz.js && node tests/alt.js && node tests/balance.js",
     "balance": "node tests/balance.js"
   }
 }

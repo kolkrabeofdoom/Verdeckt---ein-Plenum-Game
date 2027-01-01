@@ -6,11 +6,11 @@ Ein satirisches Papierkram-Spiel für das Handy. Du bist Micha, verdeckter Ermit
 
 Jeder Bericht macht aus harmlosen Leuten Gefährder. Aus „Ulla strickt einen Schal“ wird „Ulla produziert in Serie Textilien zur Vermummung“. Steht zu wenig drin, zieht die Behörde dich ab. Steht zu viel drin, kommt Behrens. Foucault, die Katze, sieht alles.
 
-Vorgeschichte zu [Plenum: das Spiel](https://github.com/kolkrabeofdoom/Plenum). Tag zehn wird die Nacht, in der es spielt.
+Vorgeschichte zu [Plenum: das Spiel](https://github.com/kolkrabeofdoom/Plenum). Tag zehn ist die Nacht, in der es spielt, diesmal von der Spüle aus. Eine Partie dauert rund eine halbe Stunde, gespeichert wird unterwegs.
 
-![Startbild, ein Zettel, Dienstpost und Abwasch](bilder/verdeckt.png)
+![Startbild, ein Zettel, Kollege K., die Lesung und der letzte Abwasch](bilder/verdeckt.png)
 
-> **Stand:** Version 0.2.0 ist ein Prototyp mit den ersten drei von zehn Tagen. Die anderen sieben werden derzeit observiert.
+> **Stand:** Version 0.9.0. Alle zehn Tage und alle acht Enden sind spielbar. Für die 1.0 fehlen noch Leute, die es durchspielen und sich beschweren.
 
 ## Spielen
 
@@ -20,7 +20,16 @@ Am einfachsten [online](https://kolkrabeofdoom.github.io/Verdeckt---ein-Plenum-G
 - **Tagsüber** liegen Zettel auf dem Klemmbrett. Tipp auf ein Wort, und es wird amtlicher. Nach rechts wischen heißt ab in den Bericht, nach links ins Katzenklo. Pfeiltasten und Knöpfe gehen auch.
 - **Nachts** wischst du mit dem Finger Teller sauber. Neben dir steht, wer heute am meisten von dir abbekommen hat.
 
-**Die Akte** darf nie leer und nie voll sein. Über Nacht wird sie dünner, denn die Behörde langweilt sich schnell. **Zuhause** wächst beim Abwasch. Über Leute, mit denen du dich verstehst, lügt deine Hand nicht mehr so gut.
+**Die Akte** darf nie leer und nie voll sein. Über Nacht wird sie dünner, denn die Behörde langweilt sich schnell. Je mehr Zuspitzungen über eine Person zusammenkommen, desto schlimmer steht sie da: unbescholten, auffällig, Gefährder. **Zuhause** wächst beim Abwasch. Über Leute, mit denen du dich verstehst, lügt deine Hand nicht mehr so gut.
+
+## Was drinsteckt
+
+- zehn Tage, 74 Zettel mit je neun Fassungen und 41 Gespräche an der Spüle
+- acht Enden. Eins ist schön und teuer, eins ist geheim.
+- Dieters Liste, zwei vertrauliche Umschläge, eine Soliparty und ein Kollege mit angeklebtem Schnurrbart
+- ein Ausschuss, der Micha sucht und von Micha geleitet wird
+- ein Tag, an dem alle ihre eigene Akte vorlesen
+- acht Sorten Geschirr, davon eine mit wasserlöslicher Tinte
 
 ## Worum es geht
 
@@ -59,7 +68,7 @@ Nötig ist nur Node.js, keine weiteren Pakete.
 
 ```sh
 npm test          # Dateien, Texte und Sprache, 4000 Zufallspartien, 4000 zerstörte Spielstände, Gleichgewicht
-npm run balance   # Wie Partien je nach Spielweise ausgehen
+npm run balance   # Wie Partien je nach Spielweise ausgehen, und ob jedes Ende erreichbar ist
 ```
 
 ## Lizenz

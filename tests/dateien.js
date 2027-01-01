@@ -16,5 +16,8 @@ for(const [n,t] of Object.entries({html,...js})){
   if(/\sstyle="|<style|<[^>]*\son\w+="|<script(?![^>]*\ssrc=)/.test(t))f.push('Eingebetteter Stil oder eingebettetes Skript: '+n);
   if(/\beval\(|new Function|document\.write|insertAdjacentHTML/.test(t))f.push('Gefährlicher Aufruf: '+n);
 }
+// Zahlen, die in der README stehen
+const readme=lies('README.md');for(const x of [Object.keys(k.ZETTEL).length+' Zettel',k.NAECHTE.reduce((a,n)=>a+n.szenen.length,0)+' Gespräche','Version '+version])if(!readme.includes(x))f.push('README stimmt nicht mehr, richtig wäre: '+x);
+if(Object.keys(k.ENDEN).length!==8||!readme.includes('acht Enden'))f.push('README: Zahl der Enden');
 console.log(`${genannt.length} Verweise, ${bilder.length} Bilder, Version ${version}`);
 if(f.length){console.log('✗ '+f.join('\n  '));process.exitCode=1}else console.log('Alles da');
