@@ -26,5 +26,7 @@ if(g!=='1200x630'||j.length>600000)f.push('Linkvorschau stimmt nicht: '+b+' '+g)
 // Zahlen, die in der README stehen
 const readme=lies('README.md');for(const x of [Object.keys(k.ZETTEL).length+' Zettel',k.NAECHTE.reduce((a,n)=>a+n.szenen.length,0)+' Gespräche','Version '+kurz])if(!readme.includes(x))f.push('README stimmt nicht mehr, richtig wäre: '+x);
 if(Object.keys(k.ENDEN).length!==8||!readme.includes('acht Enden'))f.push('README: Zahl der Enden');
+// Jeder Verweis in der README führt zu einer Datei, die es gibt
+for(const [,a,b] of readme.matchAll(/\]\(([^)#:]+)\)|src="([^":]+)"/g))if(!fs.existsSync(join(o,a||b)))f.push('README verweist ins Leere: '+(a||b));
 console.log(`${genannt.length} Verweise, ${bilder.length} Bilder, Version ${version}`);
 if(f.length){console.log('✗ '+f.join('\n  '));process.exitCode=1}else console.log('Alles da');

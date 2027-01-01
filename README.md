@@ -47,6 +47,10 @@ Alle acht Enden gibt es in jedem Dienstgrad.
 - eine Klotür, an die mensch klopfen kann
 - acht Sorten Geschirr, davon eine mit wasserlöslicher Tinte
 
+<img src="bilder/dienstausweis.webp" alt="Michas Dienstausweis: Foto mit schwarzem Balken, fünf Gefährder hergestellt, 30 Teller abgespült, zehn Tage als farbige Kästchen. Der Ausgang ist geschwärzt." width="320">
+
+So sieht ein Ergebnis zum Teilen aus. Wer das Ende verraten will, muss es ausdrücklich freigeben.
+
 ## Worum es geht
 
 Michel Foucault, der andere, hat in „Überwachen und Strafen“ beschrieben, wie Akten, Prüfungen und Beobachtung die Leute erst herstellen, die sie angeblich nur erfassen. Hier passiert das mit Ulla: Wer lange genug als gefährlich geführt wird, bekommt Besuch und strickt danach wirklich Sturmhauben. Die Schlussabrechnung nennt deshalb zwei Zahlen: Gefährder vorgefunden und Gefährder hergestellt.
@@ -95,6 +99,6 @@ npm run balance   # Wie Partien je nach Spielweise ausgehen, und ob jedes Ende e
 
 Der Code steht unter der [GNU Affero General Public License, Version 3](LICENSE). Du darfst ihn nutzen, verändern und weitergeben. Wer eine veränderte Fassung weitergibt oder online anbietet, muss deren Quelltext unter derselben Lizenz offenlegen.
 
-**Bilder und Musik** stehen unter [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de), der [volle Text](lizenzen/CC-BY-NC-SA-4.0.txt) liegt bei. Nenne bei der Musik Linksradikaler Verdachtsfall und bei den Bildern kolkrabeofdoom, jeweils mit „Verdeckt: ein Plenum-Game“, verweise auf die Lizenz und mach Änderungen kenntlich. Geld verdienen darf mensch damit nicht.
+**Bilder und Musik** stehen unter [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de), der [volle Text](lizenzen/CC-BY-NC-SA-4.0.txt) liegt bei. Nenne bei der Musik Linksradikaler Verdachtsfall und bei den Bildern kolkrabeofdoom, jeweils mit „Verdeckt: ein Plenum-Game“, verweise auf die Lizenz und mach Änderungen kenntlich. Was du daraus machst, steht wieder unter derselben Lizenz. Geld verdienen darf mensch damit nicht.
 
 **Schriften:** Londrina Solid, Atkinson Hyperlegible, Courier Prime und Patrick Hand stehen unter der SIL Open Font License 1.1, die Texte liegen in [`lizenzen/`](lizenzen).
