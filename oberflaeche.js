@@ -8,13 +8,16 @@ const ruhig=matchMedia('(prefers-reduced-motion:reduce)');
 /* ---------- Speicher ---------- */
 const KEY='verdeckt-1';
 let S=null,gespeichert=null; /* gespeichert: was nach dem letzten Lesen oder Schreiben dieses Tabs im Speicher stand */
-const M={enden:[]};
-const merk=()=>{try{const t=JSON.stringify({leise:KLANG.leise,enden:M.enden,lauf:S&&!S.aus?S:null});localStorage.setItem(KEY,t);gespeichert=t}catch{}};
+const M={enden:[],st:'prakt',erkl:{}}; /* überdauert den Dienst: Enden, Dienstgrad, und was Thorsten schon gefragt hat */
+const merk=()=>{try{const t=JSON.stringify({leise:KLANG.leise,enden:M.enden,st:M.st,erkl:M.erkl,lauf:S&&!S.aus?S:null});localStorage.setItem(KEY,t);gespeichert=t}catch{}};
 function lade(){
   let r={};
   try{gespeichert=localStorage.getItem(KEY);r=JSON.parse(gespeichert)||{}}catch{}
   KLANG.leise=r.leise===true;M.enden=Array.isArray(r.enden)?[...new Set(r.enden)].filter(i=>typeof i==='string'&&Object.hasOwn(ENDEN,i)):[];
   S=r.lauf?heil(r.lauf):null;
+  /* Wer neu ist, fängt im Praktikum an. Wer schon ein Ende kennt, hat ausgelernt. */
+  M.st=typeof r.st==='string'&&Object.hasOwn(STUFEN,r.st)?r.st:M.enden.length?'plan':'prakt';
+  M.erkl={};if(r.erkl&&typeof r.erkl==='object')for(const i of ['aus',...Object.keys(FRAGEN)])if(r.erkl[i]===1)M.erkl[i]=1;
 }
 lade();
 
@@ -59,29 +62,63 @@ function zeig(v){
   $(v).focus({preventScroll:true});
 }
 function startbild(){
-  $('b-los').textContent=S&&!S.aus?'Weiter observieren':'Dienst antreten';$('b-vorn').hidden=!(S&&!S.aus);$('b-vorn').textContent='Von vorn';delete $('b-vorn').dataset.sicher;$('b-enden').hidden=!M.enden.length;
-  $('s-t').textContent=S&&!S.aus?`Du bist bei Tag ${S.tag} von ${TAGE.length}.`:M.enden.length?`${M.enden.length} von ${Object.keys(ENDEN).length} Enden gefunden.`:'Zehn Tage Dienst, rund eine halbe Stunde. Gespeichert wird unterwegs.';
+  const laeuft=S&&!S.aus,n=M.enden.length;
+  $('b-los').textContent=laeuft?'Weiter observieren':'Dienst antreten';$('b-vorn').hidden=!laeuft;$('b-vorn').textContent='Von vorn';delete $('b-vorn').dataset.sicher;
+  $('b-enden').hidden=!n;$('b-enden').textContent=laeuft?'Enden':`${n} von ${Object.keys(ENDEN).length} Enden`;
+  $('stufe').hidden=laeuft;for(const b of $('stufe').children)b.setAttribute('aria-pressed',b.dataset.st===M.st);
+  $('s-t').textContent=laeuft?`Du bist bei Tag ${S.tag} von ${TAGE.length}. Dienstgrad: ${GRADE[S.st].n}.`:GRADE[M.st].t;
 }
+$('stufe').innerHTML=Object.keys(GRADE).map(i=>`<button type="button" data-st="${i}">${GRADE[i].n}</button>`).join('');
+for(const b of $('stufe').children)b.onclick=()=>{M.st=b.dataset.st;merk();KLANG.tippen();startbild()};
+$('r-stufen').innerHTML=Object.values(GRADE).map(g=>`<div><dt>${g.n}</dt><dd>${g.r}</dd></div>`).join('');
 const auf=d=>{if(!d.open)d.showModal();d.scrollTop=0};
 const buehne=$('buehne');
 /* Baut die Bühne neu auf. welt: amt (Klo) oder haus (Küche) */
 function baue(welt,klasse,html){
   const wo=buehne.contains(document.activeElement)?document.activeElement.id:null;
-  $('spiel').dataset.welt=welt;buehne.className=klasse;buehne.innerHTML=html;buehne.scrollTop=0;balken(buehne);anzeigen();musik();
+  $('spiel').dataset.welt=welt;delete $('spiel').dataset.zeigt;buehne.className=klasse;buehne.innerHTML=html;buehne.scrollTop=0;balken(buehne);anzeigen();musik();
   /* Tastatur und Screenreader bleiben beim selben Knopf oder fangen oben auf der Bühne an */
   if(wo!==null)(wo&&$(wo)||buehne).focus({preventScroll:true});
 }
 const PHASE={post,bericht,pruefen,fuehrung,ereignis:ereignis_,ausschuss,lesung,nacht,schlaf};
-function weiter(){schritt++;merk();if(S.aus)ende();else{if(view!=='spiel')zeig('spiel');PHASE[S.phase]()}}
+function weiter(){schritt++;merk();if(S.aus)ende();else{if(view!=='spiel')zeig('spiel');const f=frageJetzt();if(f)frage(f);else PHASE[S.phase]()}}
+
+/* ---------- Thorsten fragt durch die Klotür ---------- */
+const blind=()=>!!STUFEN[S.st].blind; /* In der Sonderlage erklärt niemensch etwas */
+/* Jede Frage kommt kurz bevor mensch die Antwort braucht. Wer die erste nicht gestellt bekam, bekommt auch die späteren nicht. */
+function frageJetzt(){
+  const h=M.erkl,n=S.zettel.filter(z=>z.wo).length;
+  if(h.aus||blind())return null;
+  const erster=S.tag===1,am=S.phase;
+  if(erster&&am==='bericht'&&!n&&!h.wort)return'wort';
+  if(!h.wort)return null;
+  if(erster&&am==='bericht'&&n&&!h.akte)return'akte';
+  if(erster&&am==='pruefen'&&!h.abgeben)return'abgeben';
+  if(erster&&am==='nacht'&&!S.nacht.teller&&!h.nacht)return'nacht';
+  if(am==='bericht'&&!n&&!h.vorschrift&&vorschriften(S).length>1)return'vorschrift';
+  if(am==='bericht'&&n===1&&!h.besuch&&besucht())return'besuch';
+  return null;
+}
+const besucht=()=>S.post.mass.find(m=>m[0]!=='mi')?.[0];
+function frage(i){
+  const f=FRAGEN[i],wen=i==='besuch'&&besucht(),t=wen==='th'?f.selbst:wen?f.t.replace('{n}',LEUTE[wen].n):f.t;
+  baue(S.phase==='nacht'?'haus':'amt','nacht frage',`${f.klebe?`<div class="wand">${klebe()}${katze('lugt da')}</div>`:''}${sprechblase('th',t)}
+  <div class="still"><b>${SAGT.still}</b><p>${f.zurueck?f.e.replace('{zurueck}',f.zurueck[STUFEN[S.st].fest?1:0]):f.e}</p></div>
+  <div class="leiste zwei"><button type="button" class="go alt" id="f-aus">${SAGT.genug}</button><button type="button" class="go" id="f-ok">${f.a}</button></div>`);
+  if(f.zeigt)$('spiel').dataset.zeigt=f.zeigt;
+  KLANG.klopfen();
+  const fertig=was=>()=>{M.erkl[i]=1;if(was)M.erkl.aus=1;KLANG.antwort();weiter()};
+  $('f-ok').onclick=fertig();$('f-aus').onclick=fertig(1);
+}
 
 function lageText(v){
   if(SAGT.spaet[S.tag])return SAGT.spaet[S.tag];
-  if(v>=100)return SAGT.drueber;
-  if(S.phase!=='post'&&morgenZuDuenn(S,v))return SAGT.drunter;
+  if(v>=100&&!blind())return SAGT.drueber;
+  if(S.phase!=='post'&&!blind()&&morgenZuDuenn(S,v))return SAGT.drunter;
   return stufenwort(SAGT.lage,v);
 }
 function anzeigen(){
-  const v=['bericht','pruefen','fuehrung'].includes(S.phase)?aussicht(S):S.akte,g=q('.geist');
+  const v=!blind()&&['bericht','pruefen','fuehrung'].includes(S.phase)?aussicht(S):S.akte,g=q('.geist');
   q('.marke').style.left=S.akte+'%';g.style.left=Math.min(100,v)+'%';g.hidden=Math.round(v)===Math.round(S.akte);
   q('.skala').classList.toggle('not',zaehlt(S)&&(v>=85||v<=15));
   const t=lageText(v);if($('a-wort').textContent!==t)$('a-wort').textContent=t;
@@ -114,7 +151,7 @@ let gesagt='',fort=false;
 function bericht(){
   const z=S.zettel[S.i],i=wer(z.id),st=stand(S,i),erledigt=S.zettel.filter(x=>x.wo).length,letzter=TAGE[S.tag-1].letzter;
   const klopft=erledigt===2&&!gesagt;
-  const tipp=letzter?SAGT.letzter:gesagt||(klopft?TAGE[S.tag-1].klopft:S.tag===1&&erledigt<2?summe(z.w)?SAGT.tipp2:SAGT.tipp:'');
+  const tipp=letzter?SAGT.letzter:gesagt||(klopft?TAGE[S.tag-1].klopft:S.tag===1&&erledigt<2&&!blind()?summe(z.w)?SAGT.tipp2:SAGT.tipp:'');
   baue('amt','bericht',`<div class="wand">${klebe()}${katze('lugt')}</div>
   <div class="brett"><article id="zettel"><div class="foto">${kopf(i,st)}<div><h2>${LEUTE[i].n}</h2><p>${st?'Akte: '+SAGT.stufen[st]:LEUTE[i].s}</p></div>${letzter?'':`<small>${erledigt+1} von ${S.zettel.length}</small>`}</div><p class="satz${satz(z.id,[2,2]).length>82?' lang':''}">${woerter(z)}</p><b id="druck" aria-hidden="true"></b></article></div>
   <p id="tipp" role="status">${tipp}</p>
@@ -126,13 +163,13 @@ function bericht(){
 function spitzZu(w,p){
   if(fort||gezogen)return;
   const z=S.zettel[S.i],r=tippe(S,p),t=$('tipp');
-  w.className='wort s'+z.w[p]+(r==='hand'?' zittert':' neu');w.textContent=wort(z,p);
-  if(r==='hand'){KLANG.nein();t.textContent=SAGT.hand.replace('{n}',LEUTE[wer(z.id)].n)}else{KLANG.tippen();if(S.tag===1&&!S.archiv.length)t.textContent=SAGT.tipp2;else if(t.textContent.startsWith('Deine Hand'))t.textContent=''}
+  w.className='wort s'+z.w[p]+(r==='ok'?' neu':' zittert');w.textContent=wort(z,p);
+  if(r!=='ok'){KLANG.nein();t.textContent=r==='hand'?SAGT.hand.replace('{n}',LEUTE[wer(z.id)].n):SAGT.voll}else{KLANG.tippen();if(S.tag===1&&!S.archiv.length&&!blind())t.textContent=SAGT.tipp2;else if([SAGT.hand.split('.')[0],SAGT.voll].some(x=>t.textContent.startsWith(x)))t.textContent=''}
   anzeigen();merk();
 }
 let streu=0;
 function ab(wo){
-  if(fort||S.phase!=='bericht')return;fort=true;
+  if(fort||S.phase!=='bericht'||!$('zettel'))return;fort=true;
   const e=$('zettel'),d=$('druck');d.textContent=wo==='akte'?'Erfasst':'Nie passiert';d.className=wo;e.style.transition='';e.style.transform='';
   if(wo==='akte')KLANG.stempel();else{KLANG.streu();gesagt=SAGT.fremd[imKlo()+1]||SAGT.katze[streu++%SAGT.katze.length]}
   q('.lugt').classList.add('da');
@@ -268,20 +305,20 @@ function ende(){
   const d=q('#ende .inh');
   d.innerHTML=`<h2>${x.n}</h2>${x.t.map(t=>`<p>${t}</p>`).join('')}${S.aus==='befoerdert'?zeugnis():S.aus==='raus'?woran():''}
   <div class="kn"><button type="button" class="go" id="e-neu">Noch mal von vorn</button><button type="button" class="go alt" id="e-kopie">Akte kopieren</button><button type="button" class="go alt" id="e-enden">Alle Enden</button><button type="button" class="go alt" id="e-start">Startseite</button></div>
-  <p class="klein">${neuE?'Neues Ende.':'Kennst du schon.'} ${M.enden.length} von ${Object.keys(ENDEN).length} gefunden.</p>
+  <p class="klein">${neuE?'Neues Ende.':'Kennst du schon.'} ${M.enden.length} von ${Object.keys(ENDEN).length} gefunden. Dienstgrad: ${GRADE[S.st].n}.</p>
   <h3>Das hast du hergestellt</h3>${aktenHtml()}`;
   balken($('ende'));zeig('ende');$('ende').scrollTop=0;if(!KLANG.kennt(S.aus))KLANG.ende(['bleib','geheim'].includes(S.aus));
   $('e-enden').onclick=enden;$('e-neu').onclick=beginne;$('e-start').onclick=()=>zeig('start');
   $('e-kopie').onclick=async()=>{
-    const t=`AKTE, Objekt: besetztes Haus\n\n${S.archiv.map(a=>`Tag ${a.tag}: ${satz(a.id,a.w)}`).join('\n')||'Keine Vorkommnisse.'}\n\n${SAGT.bilanz[0]}: 0\n${SAGT.bilanz[1]}: ${hergestellt(S).length}\n\nAusgang: ${x.n}`;
+    const t=`AKTE, Objekt: besetztes Haus\n\n${S.archiv.map(a=>`Tag ${a.tag}: ${satz(a.id,a.w)}`).join('\n')||'Keine Vorkommnisse.'}\n\n${SAGT.bilanz[0]}: 0\n${SAGT.bilanz[1]}: ${hergestellt(S).length}\n\nDienstgrad: ${GRADE[S.st].n}\nAusgang: ${x.n}`;
     try{await navigator.clipboard.writeText(t);$('e-kopie').textContent='Akte kopiert'}catch{$('e-kopie').textContent='Kopieren blockiert'}
   };
 }
 
 /* ---------- Knöpfe ---------- */
-const beginne=()=>{S=neu();sitzt=false;gesagt='';fort=false;weiter()};
+const beginne=()=>{S=neu(M.st);sitzt=false;gesagt='';fort=false;weiter()};
 $('b-los').onclick=()=>{if(S&&!S.aus)weiter();else beginne()};
-$('b-vorn').onclick=e=>{const b=e.currentTarget;if(b.dataset.sicher)beginne();else{b.dataset.sicher=1;b.textContent='Wirklich?'}};
+$('b-vorn').onclick=e=>{const b=e.currentTarget;if(b.dataset.sicher){S=null;merk();startbild();$('b-los').focus()}else{b.dataset.sicher=1;b.textContent='Wirklich?'}};
 /* Drei Zustände: an, aus, und „an, aber der Browser wartet noch auf ein Antippen“. Im dritten schaltet der Knopf nichts aus, sondern die Musik ein. */
 let tonstand;
 function tonwort(){
@@ -293,7 +330,8 @@ function tonwort(){
 KLANG.beiWechsel=tonwort;
 const tonknopf=()=>{KLANG.leise=!KLANG.leise;merk();musik();KLANG.ton(440)};
 $('b-ton').onclick=tonknopf;$('b-ton2').onclick=()=>{if(KLANG.wartet)musik();else tonknopf()};
-const menue=()=>{$('b-haus').hidden=view==='start';auf($('regeln'))};
+const menue=()=>{$('b-frag').textContent='Thorsten soll noch mal alles fragen';$('b-haus').hidden=view==='start';auf($('regeln'))};
+$('b-frag').onclick=()=>{M.erkl={};merk();$('b-frag').textContent='Er klopft, wenn du neu anfängst'};
 $('b-regeln').onclick=$('b-menue').onclick=menue;$('b-enden').onclick=enden;
 $('b-haus').onclick=()=>{$('regeln').close();zeig('start')};
 addEventListener('keydown',e=>{

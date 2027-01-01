@@ -10,7 +10,7 @@ Vorgeschichte zu [Plenum: das Spiel](https://github.com/kolkrabeofdoom/Plenum). 
 
 ![Startbild, ein Zettel, Kollege K., die Lesung und der letzte Abwasch](bilder/verdeckt.png)
 
-> **Stand:** Version 0.9.1. Alle zehn Tage und alle acht Enden sind spielbar. Für die 1.0 fehlen noch Leute, die es durchspielen und sich beschweren.
+> **Stand:** Version 0.10.0. Alle zehn Tage und alle acht Enden sind spielbar. Für die 1.0 fehlen noch Leute, die es durchspielen und sich beschweren.
 
 ## Spielen
 
@@ -20,7 +20,18 @@ Am einfachsten [online](https://kolkrabeofdoom.github.io/Verdeckt---ein-Plenum-G
 - **Tagsüber** liegen Zettel auf dem Klemmbrett. Tipp auf ein Wort, und es wird amtlicher. Nach rechts wischen heißt ab in den Bericht, nach links ins Katzenklo. Pfeiltasten und Knöpfe gehen auch.
 - **Nachts** wischst du mit dem Finger Teller sauber. Neben dir steht, wer heute am meisten von dir abbekommen hat.
 
+Wer neu ist, fängt im Praktikum an. Am ersten Tag klopft Thorsten an die Klotür und stellt kurze Fragen. Das ist die Spielanleitung, nur weiß er das nicht. Mensch kann ihn abstellen.
+
 **Die Akte** darf nie leer und nie voll sein. Über Nacht wird sie dünner, denn die Behörde langweilt sich schnell. Je mehr Zuspitzungen über eine Person zusammenkommen, desto schlimmer steht sie da: unbescholten, auffällig, Gefährder. **Zuhause** wächst beim Abwasch. Über Leute, mit denen du dich verstehst, lügt deine Hand nicht mehr so gut.
+
+## Dienstgrade
+
+- **Praktikum:** zum Reinkommen. Die Akte hält länger, und eine Rüge tut kaum weh.
+- **Planstelle:** der Normalfall.
+- **Sonderlage:** Die Behörde vergisst schneller, die Vorschau auf die Akte fehlt, und Thorsten fragt nichts.
+- **Durchschlag:** kein Tipp-Ex. Was einmal amtlich ist, bleibt amtlich.
+
+Alle acht Enden gibt es in jedem Dienstgrad.
 
 ## Was drinsteckt
 

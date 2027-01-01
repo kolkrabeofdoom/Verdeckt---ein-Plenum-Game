@@ -41,6 +41,35 @@ const TAGE=[
   {titel:'Das Plenum',leute:['mi'],klopft:'',letzter:1}
 ];
 
+/* ---------- Dienstgrade: n Name, t kurz für die Startseite, r ausführlich für „So geht das“. Die Zahlen dazu stehen in regeln.js bei STUFEN. ---------- */
+const GRADE={
+prakt:{n:'Praktikum',t:'Zum Reinkommen. Die Akte hält länger, und eine Rüge tut kaum weh.',r:'Zum Reinkommen. Über Nacht verschwindet weniger aus der Akte, eine Rüge kostet wenig, und das Haus schließt dich schneller ins Herz.'},
+plan:{n:'Planstelle',t:'Der normale Wahnsinn, aber mit Pensionsanspruch.',r:'Der Normalfall. Die Behörde vergisst schnell und verlangt viel.'},
+sonder:{n:'Sonderlage',t:'Die Behörde vergisst noch schneller, und niemensch sagt dir, wie dick die Akte morgen ist.',r:'Die Akte wird nachts noch dünner, und Rügen sind teuer. Der gestrichelte Umriss fehlt, du musst also selbst schätzen. Thorsten fragt nichts mehr. Das ist das Unheimlichste daran.'},
+fest:{n:'Durchschlag',t:'Kein Tipp-Ex. Was einmal amtlich ist, bleibt amtlich.',r:'Du schreibst mit Durchschlag. Ein Wort wird nur noch schlimmer, nie wieder harmlos. Zurücknehmen kannst du erst etwas, wenn alle mitlesen.'}
+};
+
+/* ---------- Thorsten erklärt das Spiel, ohne es zu wissen ----------
+   Er fragt durch die Klotür. t ist seine Frage, e das, was Micha denkt und nicht sagt (also die Anleitung), a was Micha stattdessen antwortet.
+   zeigt hebt etwas in der Kopfleiste hervor: akte oder heim. klebe:1 zeigt den gelben Zettel mit den Vorschriften.
+   Wann welche Frage kommt, steht in oberflaeche.js bei frageJetzt. Jede kommt nur einmal. */
+const FRAGEN={
+wort:{t:'Kurze Frage durch die Tür: Was machst du da drin eigentlich immer so lange?',
+  e:'Berichte schreiben. Auf jedem Zettel sind zwei Wörter unterstrichen. Tipp eins an, und es klingt amtlich. Tipp noch mal, und es klingt gefährlich. {zurueck} Ist der Satz fertig, wischst du ihn nach rechts in den Bericht oder nach links ins Katzenklo.',
+  zurueck:['Beim dritten Mal steht wieder die Wahrheit da.','Zurück geht es nicht, du schreibst mit Durchschlag.'],a:'„Putzen“'},
+akte:{zeigt:'akte',t:'Kurze Frage: Hat da drin gerade jemensch gestempelt?',
+  e:'Ja, und davon wird die Akte dicker. Das ist der Balken ganz oben. Ist sie leer, zieht die Behörde dich ab. Ist sie voll, kommt Behrens. Der gestrichelte Umriss zeigt, wo sie nach diesem Bericht steht.',a:'„Das war der Klodeckel“'},
+abgeben:{zeigt:'akte',t:'Nur ganz kurz: Dauert es noch, oder soll ich zu Frau Wischnewski hoch?',
+  e:'Du liest noch mal drüber. Tipp auf eine Zeile, wenn du sie ändern willst. Und schreib auf Vorrat: Über Nacht wird die Akte ein gutes Stück dünner. Ist morgen früh nichts mehr da, war das dein letzter Tag.',a:'„Geh ruhig hoch“'},
+nacht:{zeigt:'heim',t:'Kurze Frage: Darf mensch beim Spülen reden, oder ist das Arbeitszeit?',
+  e:'Beides. Wisch den Teller mit dem Finger sauber. Neben dir steht gleich, wer heute am meisten von dir abbekommen hat. Bist du nett, füllt sich oben das kleine Haus: dein Zuhause. Über Leute, die du magst, lügt deine Hand danach schlechter.',a:'„Reden ist erlaubt“'},
+vorschrift:{klebe:1,t:'Kurze Frage: Der gelbe Zettel da an der Wand, ist das der neue Putzplan?',
+  e:'Das sind deine Vorschriften. Fast jeden Morgen kommt eine dazu, und die alten gelten weiter. Für jeden Verstoß gibt es eine Rüge, und die Akte wird dünner.',a:'„Ja, der Putzplan“'},
+besuch:{zeigt:'akte',t:'Bei {n} war heute Besuch vom Amt. Kurze Frage: Woher haben die eigentlich unsere Namen?',
+  selbst:'Bei mir war heute Besuch vom Amt. Die wollten alles von mir wissen, das hatte ich noch nie. Kurze Frage: Woher hatten die meinen Namen?',
+  e:'Von dir. Ein amtliches Wort zählt einfach, ein gefährliches doppelt. Ab drei gilt eine Person als auffällig, ab sieben als Gefährder. Das geht nicht wieder weg, und es macht etwas mit den Leuten. Tipp oben auf die Akte, da steht, wie weit es mit wem ist.',a:'„Keine Ahnung“'}
+};
+
 /* ---------- Zettel ----------
    Name: Kürzel der Person, dann der Tag (1 bis 10), dann b (Akte: auffällig) oder c (Akte: Gefährder).
    Fehlt eine Fassung, gilt die nächstharmlosere.
@@ -421,6 +450,8 @@ const TELLER=['Linsen, schon länger','Tomatensoße, antiautoritär','Haferschle
 
 /* ---------- Sätze, die das Spiel selbst sagt ---------- */
 const SAGT={
+still:'Was du nicht sagst:',genug:'Keine Fragen mehr',
+voll:'Schlimmer geht es nicht. Und zurück auch nicht, das ist der Durchschlag.',
 tipp:'Tipp auf ein unterstrichenes Wort. Jedes Mal klingt es amtlicher.',
 tipp2:'Jetzt abstempeln oder ins Katzenklo damit. Wischen geht auch.',
 hand:'Deine Hand macht das nicht mit. Sie hat neulich mit {n} gespült.',

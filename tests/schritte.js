@@ -12,6 +12,9 @@ const schau=s=>{
   if(p==='nacht-')pruef(s,'antworte',p);if(p==='nacht')pruef(s,'gespuelt',p);
 };
 for(let i=0;i<300;i++)lade.partie(k,{zettel:lade.mitte(k),ausschuss:()=>'mi',ereignis:()=>1},schau);
+// Mit Durchschlag wird ein Wort nur noch schlimmer, in allen anderen Dienstgraden steht beim dritten Mal wieder die Wahrheit da
+for(const st in k.STUFEN){const t=k.neu(st);k.gelesen(t);for(let i=0;i<3;i++)k.tippe(t,0);if(t.zettel[0].w[0]!==(k.STUFEN[st].fest?2:0))f.add('Dreimal tippen stimmt nicht: '+st)}
+{const t=k.neu('fest');t.tag=k.TAGE.length;t.phase='bericht';t.zettel=[{id:'mi10',w:[2,0],wo:null}];k.tippe(t,0);if(t.zettel[0].w[0])f.add('Der letzte Satz muss immer wahr werden können')}
 for(const p of Object.keys(SCHRITTE))if(![...gesehen].some(x=>x.startsWith(p)))f.add('Phase nie erreicht: '+p);
 console.log(`${gesehen.size} Zustände, ${alle.length} Schritte`);
 if(f.size){console.log('✗ '+[...f].join('\n  '));process.exitCode=1}else console.log('Kein Schritt zur falschen Zeit');

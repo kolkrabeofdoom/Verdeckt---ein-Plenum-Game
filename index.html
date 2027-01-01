@@ -11,12 +11,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <!-- Bilder: kolkrabeofdoom, Musik: Linksradikaler Verdachtsfall, beides CC BY-NC-SA 4.0, https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de
      Die Nummer hinter den Dateinamen ist die Version. Sie sorgt dafür, dass nach einem Update niemensch alte und neue Dateien mischt. -->
-<link rel="stylesheet" href="stil.css?v=0.9.1">
-<script src="texte.js?v=0.9.1" defer></script>
-<script src="regeln.js?v=0.9.1" defer></script>
-<script src="klang.js?v=0.9.1" defer></script>
-<script src="geschirr.js?v=0.9.1" defer></script>
-<script src="oberflaeche.js?v=0.9.1" defer></script>
+<link rel="stylesheet" href="stil.css?v=0.10.0">
+<script src="texte.js?v=0.10.0" defer></script>
+<script src="regeln.js?v=0.10.0" defer></script>
+<script src="klang.js?v=0.10.0" defer></script>
+<script src="geschirr.js?v=0.10.0" defer></script>
+<script src="oberflaeche.js?v=0.10.0" defer></script>
 </head>
 <body>
 <main>
@@ -29,10 +29,11 @@
   </div>
   <div class="fuss">
     <noscript><p>Ohne JavaScript wird hier niemensch observiert.</p></noscript>
-    <p>Du bist Micha, verdeckter Ermittler im besetzten Haus. Tagsüber schreibst du Berichte. Nachts spülst du ab.</p>
+    <p>Du bist Micha, verdeckter Ermittler im besetzten Haus. Tagsüber schreibst du Berichte. Nachts spülst du ab. Das geht zehn Tage so.</p>
+    <div id="stufe" role="group" aria-label="Dienstgrad"></div>
+    <p id="s-t" aria-live="polite"></p>
     <button type="button" class="go" id="b-los">Dienst antreten</button>
     <div><button type="button" class="go alt" id="b-regeln">So geht das</button><button type="button" class="go alt" id="b-enden" hidden>Enden</button><button type="button" class="go alt" id="b-vorn" hidden>Von vorn</button></div>
-    <p id="s-t"></p>
   </div>
 </section>
 
@@ -60,20 +61,24 @@
   <div class="inh">
     <h2>So geht das</h2>
     <div class="kn" id="r-menue"><button type="button" class="go zu">Zurück</button><button type="button" class="go alt" id="b-ton"></button><button type="button" class="go alt" id="b-haus">Startseite</button></div>
+    <p>Am einfachsten erklärt es dir Thorsten. Er klopft an deinem ersten Tag an die Klotür und stellt kurze Fragen. Die Antworten behältst du besser für dich.</p>
+    <div class="kn"><button type="button" class="go alt" id="b-frag"></button></div>
     <h3>Tagsüber: der Bericht</h3>
     <p>Auf deinen Zetteln steht, was im Haus passiert. Tipp auf ein unterstrichenes Wort, dann klingt es amtlicher. Zwei Stufen gibt es, danach steht wieder die Wahrheit da.</p>
     <p>Wisch den Zettel nach rechts, dann kommt er in den Bericht. Wisch ihn nach links, dann landet er im Katzenklo. Die Knöpfe tun dasselbe. Foucault sieht beides.</p>
     <h3>Die Akte</h3>
     <p>Jede Meldung macht sie dicker, und je schlimmer du schreibst, desto mehr. Über Nacht wird sie dünner, denn die Behörde langweilt sich schnell. Ist sie leer, wirst du abgezogen. Ist sie voll, kommt Behrens.</p>
-    <p>Der helle Umriss zeigt, wo sie nach diesem Bericht stünde. Tipp auf die Akte, um hineinzusehen.</p>
+    <p>Der gestrichelte Umriss zeigt, wo sie nach diesem Bericht stünde. Tipp auf die Akte, um hineinzusehen.</p>
     <h3>Die Leute</h3>
     <p>Jede Stufe zählt. Ab drei Zuspitzungen gilt eine Person als auffällig, ab sieben als Gefährder. Dann bekommt sie Besuch, und du siehst in den nächsten Tagen, was das mit ihr macht.</p>
     <h3>Vorschriften</h3>
     <p>Jeden Morgen kommt eine dazu. Was gerade gilt, steht auf dem gelben Zettel im Klo. Wer dagegen verstößt, bekommt eine Rüge, und die Akte wird dünner.</p>
     <h3>Nachts: der Abwasch</h3>
     <p>Wisch die Teller mit dem Finger sauber. Neben dir steht, wer heute am meisten von dir abbekommen hat. Je freundlicher du bist, desto mehr bist du hier zu Hause, und desto schlechter kannst du über diese Person lügen.</p>
+    <h3>Dienstgrade</h3>
+    <dl id="r-stufen"></dl>
     <h3>Und wem gehört das?</h3>
-    <p>Allen. Der Code steht unter der AGPL, Bilder und Musik unter CC BY-NC-SA. Es spielt Linksradikaler Verdachtsfall, und es liegt alles auf <a href="https://github.com/kolkrabeofdoom/Verdeckt---ein-Plenum-Game" target="_blank" rel="noopener">GitHub</a>. Gespeichert wird nur in deinem Browser. Das ist Version 0.9.1, zehn Tage und acht Enden.</p>
+    <p>Allen. Der Code steht unter der AGPL, Bilder und Musik unter CC BY-NC-SA. Es spielt Linksradikaler Verdachtsfall, und es liegt alles auf <a href="https://github.com/kolkrabeofdoom/Verdeckt---ein-Plenum-Game" target="_blank" rel="noopener">GitHub</a>. Gespeichert wird nur in deinem Browser. Das ist Version 0.10.0, zehn Tage, acht Enden und vier Dienstgrade.</p>
     <div class="kn"><button type="button" class="go zu">Zurück</button></div>
   </div>
 </dialog>

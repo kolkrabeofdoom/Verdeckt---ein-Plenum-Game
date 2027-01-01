@@ -10,7 +10,6 @@ const MASS={
   akte:40,zuhause:15,      /* Anfang */
   grund:2,stufe:3,         /* Gewicht eines Zettels und jeder Zuspitzung */
   schwund:[0,34,40,44,46,46,46,46,20,0], /* so viel dünner wird die Akte vor Tag 1, 2, 3 … */
-  ruege:8,                 /* so viel kostet jeder Verstoß */
   auffaellig:3,gefaehrder:7, /* ab so vielen Zuspitzungen kippt eine Person */
   selbst:9,                /* ab so vielen fahndet Micha nach sich selbst */
   leer:7,                  /* so viele Gefährder, und im Haus ist niemensch mehr */
@@ -20,18 +19,26 @@ const MASS={
   teller:1,besuch:5,       /* Zuhause: pro Teller rauf, pro Maßnahme runter */
   zurueck:3,bestehen:4,    /* Lesung: Satz zurückgenommen oder stehen gelassen */
   szene:2,                 /* ab so vielen Zuspitzungen am Tag redet die Person nachts mit dir */
-  daheim:65,               /* so viel Zuhause braucht es, um zu bleiben */
   gegenakte:12,            /* so viele Zettel im Katzenklo, bis Foucault es umkippt */
   lesung:5                 /* so viele Sätze werden höchstens vorgelesen */
 };
+/* Je Dienstgrad. schwund: wie viel mehr oder weniger nachts verschwindet, ruege: so viel kostet jeder Verstoß, daheim: so viel Zuhause braucht es, um zu bleiben,
+   blind:1 keine Vorschau und keine Erklärungen, fest:1 zugespitzte Wörter lassen sich nicht zurücknehmen */
+const STUFEN={
+  prakt:{schwund:.75,ruege:4,daheim:50},
+  plan:{schwund:1,ruege:8,daheim:65},
+  sonder:{schwund:1.08,ruege:12,daheim:70,blind:1},
+  fest:{schwund:1,ruege:8,daheim:65,fest:1}
+};
 const VERBOTEN=/gemütlich|lecker|\bnett\b|schön/i;
-const STUFEN=3,TIERE=['hu','ka'];
+const WORTSTUFEN=3,TIERE=['hu','ka'];
 
 const klemm=(v,a,b)=>Math.max(a,Math.min(b,v));
 const summe=w=>w[0]+w[1];
 const wer=id=>id.slice(0,2);
 const tagVon=s=>TAGE[s.tag-1];
 const zaehlt=s=>!tagVon(s).lesung&&!tagVon(s).letzter; /* An den letzten beiden Tagen ist egal, wie dick die Akte ist */
+const schwund=(s,tag)=>Math.round(MASS.schwund[tag-1]*STUFEN[s.st].schwund); /* so viel dünner ist die Akte am Morgen dieses Tages */
 const dran=(s,...phasen)=>phasen.includes(s.phase);
 const ohneBericht=()=>({urteil:null,verstoss:[],mass:[],fehlt:0});
 const bekannt=s=>Object.keys(LEUTE).filter(i=>(LEUTE[i].ab||1)<=s.tag&&i!=='pu');
@@ -52,8 +59,8 @@ function fassung(s,i,tag){
 }
 const austeilen=s=>{s.zettel=tagVon(s).leute.map(i=>({id:fassung(s,i,s.tag),w:[0,0],wo:null}));s.i=0;s.vorher={...s.punkte};s.fuehrung=null;s.antwort=null;if(tagVon(s).lesung)s.lesung=auswahl(s)};
 
-function neu(){
-  const s={v:1,tag:1,phase:'post',akte:MASS.akte,zuhause:MASS.zuhause,punkte:{},vorher:{},nah:[],zettel:[],i:0,archiv:[],weg:[],ruegen:0,
+function neu(st='plan'){
+  const s={v:1,st,tag:1,phase:'post',akte:MASS.akte,zuhause:MASS.zuhause,punkte:{},vorher:{},nah:[],zettel:[],i:0,archiv:[],weg:[],ruegen:0,
     post:ohneBericht(),morgen:null,nacht:null,fuehrung:null,antwort:null,verraten:null,gekuendigt:false,lesung:[],aus:null};
   austeilen(s);return s;
 }
@@ -66,11 +73,13 @@ function gelesen(s){
 
 /* ---------- Bericht ---------- */
 /* Ein Wort eine Stufe amtlicher. Über Leute, mit denen Micha schon gespült hat, schreibt die Hand das Schlimmste nicht. */
-const hoechste=(s,id)=>s.nah.includes(wer(id))?1:STUFEN-1;
+const hoechste=(s,id)=>s.nah.includes(wer(id))?1:WORTSTUFEN-1;
 function tippe(s,platz){
   if(!dran(s,'bericht'))return;
-  const z=s.zettel[s.i],max=hoechste(s,z.id),gesperrt=max<STUFEN-1&&z.w[platz]===max;
-  z.w[platz]=gesperrt?0:(z.w[platz]+1)%STUFEN;
+  const z=s.zettel[s.i],max=hoechste(s,z.id),oben=z.w[platz]===max,gesperrt=max<WORTSTUFEN-1&&oben;
+  /* Mit Durchschlag gibt es kein Zurück. Nur der allerletzte Satz darf immer wieder wahr werden. */
+  if(oben&&STUFEN[s.st].fest&&!tagVon(s).letzter)return gesperrt?'hand':'voll';
+  z.w[platz]=gesperrt?0:(z.w[platz]+1)%WORTSTUFEN;
   return gesperrt?'hand':'ok';
 }
 function lege(s,wo){
@@ -116,7 +125,7 @@ function abgeben(s){
   }
   const verstoss=vorschriften(s).filter(v=>!PRUEFUNG[v.p](s)).map(v=>v.p);
   s.ruegen+=verstoss.length;
-  s.akte=Math.max(0,s.akte+schwere-MASS.ruege*verstoss.length);
+  s.akte=Math.max(0,s.akte+schwere-STUFEN[s.st].ruege*verstoss.length);
   s.morgen={urteil:schwere<20?'duenn':schwere<40?'mittel':'dick',verstoss,fehlt:s.zettel.filter(z=>z.wo==='weg').length,mass:[]};
   if(vorbei(s))return;
   if(tagVon(s).ausschuss)s.phase='ausschuss';else if(EREIGNISSE[s.tag])s.phase='ereignis';else zurNacht(s);
@@ -191,23 +200,23 @@ function schlafe(s){
   const alt=s.vorher;
   s.post={...s.morgen,mass:Object.keys(LEUTE).filter(i=>stand(s,i)>ampel(alt[i]||0)).map(i=>[i,stand(s,i)])};
   s.morgen=null;s.nacht=null;s.tag++;
-  s.akte=klemm(s.akte-MASS.schwund[s.tag-1],0,100);
+  s.akte=klemm(s.akte-schwund(s,s.tag),0,100);
   s.zuhause=klemm(s.zuhause-MASS.besuch*s.post.mass.length,0,100);
   if(hergestellt(s).filter(i=>i!=='mi').length>=MASS.leer)return schluss(s,'befoerdert');
   if(s.akte<=0&&zaehlt(s))return schluss(s,'abzug');
   austeilen(s);s.phase='post';
 }
 /* Reicht die Akte für morgen früh? */
-const morgenZuDuenn=(s,akte)=>s.tag<TAGE.length&&zaehlt({tag:s.tag+1})&&akte<=MASS.schwund[s.tag];
+const morgenZuDuenn=(s,akte)=>s.tag<TAGE.length&&zaehlt({tag:s.tag+1})&&akte<=schwund(s,s.tag+1);
 const schluss=(s,e)=>{s.aus=e;s.phase='ende'};
 /* Was gegen Micha spricht, wenn er fragt, ob er bleiben darf. Nichts davon darf übrig sein. */
-const gruende=s=>[hergestellt(s).filter(i=>i!=='mi').length>1&&'gefaehrder',gestanden(s)<s.lesung.length&&'gestanden',s.verraten&&'verraten',s.zuhause<MASS.daheim&&'heim',!s.gekuendigt&&'gekuendigt'].filter(Boolean);
+const gruende=s=>[hergestellt(s).filter(i=>i!=='mi').length>1&&'gefaehrder',gestanden(s)<s.lesung.length&&'gestanden',s.verraten&&'verraten',s.zuhause<STUFEN[s.st].daheim&&'heim',!s.gekuendigt&&'gekuendigt'].filter(Boolean);
 
 const stufenwort=(l,v)=>(l.find(([bis])=>v<=bis)||l.at(-1))[1];
 
 /* ---------- Gespeichertes prüfen ----------
    In den Speicher können auch andere Seiten derselben Adresse schreiben. Deshalb wird der Stand Feld für Feld neu aufgebaut, und im Zweifel gibt es keinen.
-   Spielstände aus dem Prototyp mit drei Tagen laufen weiter. */
+   Spielstände aus dem Prototyp mit drei Tagen laufen weiter, und wer noch keinen Dienstgrad hatte, bekommt eine Planstelle. */
 function heil(l){
   try{
     const o=(x,i)=>typeof i==='string'&&Object.hasOwn(x,i),z=(x,a,b)=>{if(!Number.isFinite(x)||x<a||x>b)throw 0;return x},g=(x,a,b)=>{if(!Number.isInteger(x))throw 0;return z(x,a,b)};
@@ -217,7 +226,7 @@ function heil(l){
     const post=x=>({urteil:nur(x.urteil,[null,'duenn','mittel','dick']),verstoss:liste(x.verstoss,v=>nur(v,Object.keys(PRUEFUNG))),mass:liste(x.mass,m=>{if(!o(MASSNAHMEN,m[0]))throw 0;return[m[0],g(m[1],1,2)]}),fehlt:g(x.fehlt,0,9)});
     if(l.v!==1)return null;
     const tag=g(l.tag,1,TAGE.length),t=TAGE[tag-1],phase=nur(l.phase,['post','bericht','pruefen','fuehrung','ereignis','ausschuss','lesung','nacht','schlaf']);
-    const s={v:1,tag,phase,akte:z(l.akte,0,100),zuhause:z(l.zuhause,0,100),punkte:punkte(l.punkte),vorher:punkte(l.vorher),nah:[...new Set(liste(l.nah,person))],
+    const s={v:1,st:l.st===undefined?'plan':nur(l.st,Object.keys(STUFEN)),tag,phase,akte:z(l.akte,0,100),zuhause:z(l.zuhause,0,100),punkte:punkte(l.punkte),vorher:punkte(l.vorher),nah:[...new Set(liste(l.nah,person))],
       zettel:liste(l.zettel,x=>zettel(x,y=>({wo:nur(y.wo,[null,'akte','weg'])}))),i:0,
       archiv:liste(l.archiv,alt),weg:liste(l.weg,alt),
       ruegen:g(l.ruegen,0,99),post:post(l.post),morgen:null,nacht:null,fuehrung:l.fuehrung==null?null:l.fuehrung==='keiner'?'keiner':person(l.fuehrung),

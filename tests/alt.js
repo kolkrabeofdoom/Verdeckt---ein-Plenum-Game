@@ -9,9 +9,10 @@ const ALT={
   'Tag 3, Nacht':{...grund,tag:3,phase:'nacht',fuehrung:'ka',zettel:z3.map(id=>({id,w:[1,0],wo:'akte'})),i:0,post,nacht:{szene:1,teller:2,antwort:null},morgen:{...post,mass:[]}},
   'Tag 3, Schlaf':{...grund,tag:3,phase:'schlaf',fuehrung:'th',zettel:z3.map(id=>({id,w:[1,0],wo:'akte'})),i:0,post,nacht:{szene:1,teller:3,antwort:1},morgen:{...post,mass:[['th',1]]}}
 };
-for(const n in ALT){const h=k.heil(JSON.parse(JSON.stringify(ALT[n])));if(!h){f.push(n+': abgelehnt');continue}try{const s=lade.partie(k,{zettel:()=>[1,0,'akte']},()=>{},h);if(!s.aus)f.push(n+': endet nicht')}catch(e){f.push(n+': '+e.message)}}
+for(const n in ALT){const h=k.heil(JSON.parse(JSON.stringify(ALT[n])));if(!h){f.push(n+': abgelehnt');continue}if(h.st!=='plan')f.push(n+': Wer noch keinen Dienstgrad hatte, bekommt eine Planstelle');try{const s=lade.partie(k,{zettel:()=>[1,0,'akte']},()=>{},h);if(!s.aus)f.push(n+': endet nicht')}catch(e){f.push(n+': '+e.message)}}
 // Solche Stände hat das Spiel nie gespeichert. Nähme heil() sie an, bliebe die Oberfläche daran hängen.
 const SCHLECHT={
+  'Erfundener Dienstgrad':{...ALT['Tag 2, Post'],st:'constructor'},
   'Maßnahme gegen die Katze':{...ALT['Tag 2, Post'],post:{...post,mass:[['ka',1]]}},
   'Micha liest sich selbst vor':{...ALT['Tag 2, Post'],tag:9,zettel:[],lesung:[{tag:1,id:'mi2',alt:[1,0],w:[1,0],ja:null}]},
   'Leere Notiz in der Lesung':{...ALT['Tag 2, Post'],tag:9,zettel:[],lesung:[{tag:1,id:'ul1',alt:[0,0],w:[0,0],ja:null}]},

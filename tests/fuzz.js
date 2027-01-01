@@ -7,7 +7,7 @@ const mitte=lade.mitte(k);
 const art=[wahl,{...wahl,zettel:mitte},{...wahl,zettel:mitte,ereignis:()=>1,ausschuss:()=>'mi',lesung:()=>true,letzter:()=>[0,0,'akte']},{...wahl,zettel:(s,z)=>s.tag<4?[1,0,'akte']:mitte(s,z)}];
 let staende=[];const phasen=new Set(),gleich=(a,b)=>{try{require('assert').deepStrictEqual(a,b);return true}catch{return false}};
 for(let i=0;i<N;i++){
-  const s=lade.partie(k,art[i%4],s=>{phasen.add(s.phase);
+  const s=lade.partie(k,{...art[i%4],st:Object.keys(k.STUFEN)[r(4)]},s=>{phasen.add(s.phase);
     if(!(s.akte>=0&&s.akte<=100&&s.zuhause>=0&&s.zuhause<=100))f.add('Wert außerhalb: '+s.akte+' '+s.zuhause);
     for(const z of s.zettel)zettel.add(z.id);
     if(s.aus)return;
