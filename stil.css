@@ -1,0 +1,162 @@
+/* Schriften liegen hier im Ordner. Londrina Solid, Atkinson Hyperlegible, Courier Prime und Patrick Hand, alle SIL Open Font License 1.1, Texte in lizenzen/ */
+@font-face{font-family:"Londrina Solid";font-weight:400;font-display:swap;src:url(schriften/londrina-solid-400.woff2) format("woff2")}
+@font-face{font-family:"Londrina Solid";font-weight:900;font-display:swap;src:url(schriften/londrina-solid-900.woff2) format("woff2")}
+@font-face{font-family:"Atkinson Hyperlegible";font-weight:400;font-display:swap;src:url(schriften/atkinson-hyperlegible-400.woff2) format("woff2")}
+@font-face{font-family:"Atkinson Hyperlegible";font-weight:700;font-display:swap;src:url(schriften/atkinson-hyperlegible-700.woff2) format("woff2")}
+@font-face{font-family:"Courier Prime";font-weight:400;font-display:swap;src:url(schriften/courier-prime-400.woff2) format("woff2")}
+@font-face{font-family:"Courier Prime";font-weight:700;font-display:swap;src:url(schriften/courier-prime-700.woff2) format("woff2")}
+@font-face{font-family:"Patrick Hand";font-weight:400;font-display:swap;src:url(schriften/patrick-hand-400.woff2) format("woff2")}
+/* Tagsüber Kloakustik: helle Kacheln, Klemmbrett, Schreibmaschine. Nachts die Küche aus Teil 1: Petrol und Orange. */
+:root{color-scheme:light;--ink:#17131a;--kachel:#cfe3da;--fuge:#a5c6b9;--papier:#fbf8ef;--pappe:#dca85a;--gelb:#ffe04a;--rot:#d1281e;--amt:#1d3a8f;--wand:#12636a;--tisch:#f0663c;--head:"Londrina Solid",Impact,"Arial Narrow",sans-serif;--amtlich:"Courier Prime","Courier New",monospace;--hand:"Patrick Hand","Comic Sans MS",cursive}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overscroll-behavior:none}
+body{background:var(--ink);color:var(--ink);font:16px/1.45 "Atkinson Hyperlegible",Verdana,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,p,ul,ol,dl,dd{margin:0;padding:0}ul,ol{list-style:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0;touch-action:manipulation}
+[hidden]{display:none!important}
+:focus-visible{outline:4px solid var(--ink);outline-offset:2px}.kopf :focus-visible,[data-welt=haus] #buehne :focus-visible{outline-color:#fff}
+.view{position:absolute;inset:0;display:none;outline:none}.view.on{display:flex}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.go{background:var(--ink);color:#fff;font:400 24px/1.05 var(--head);padding:12px 20px;min-height:54px;border-radius:5px;text-wrap:balance}
+.go.alt{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 3px var(--ink)}.go.rot{background:var(--rot)}
+.go:active{transform:translateY(2px)}
+.kn{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}.kn .go{font-size:21px;min-height:48px}
+
+/* ---------- Start ---------- */
+#start{flex-direction:column;overflow:hidden}
+.klo{flex:1;min-height:0;position:relative;display:flex;flex-direction:column;align-items:center;background:linear-gradient(var(--fuge) 3px,#0000 3px) 0 0/44px 44px,linear-gradient(90deg,var(--fuge) 3px,#0000 3px) 0 0/44px 44px,var(--kachel)}
+#start h1{flex:none;padding:max(14px,2.4vh) 12px 0;text-align:center;font:900 clamp(56px,min(20vw,13vh),118px)/.86 var(--head);text-transform:uppercase;z-index:1}
+#start h1 span{display:inline-block;background:var(--ink);color:#fff;padding:.08em .16em .02em;transform:rotate(-2deg)}
+#start h1 small{display:block;width:max-content;margin:-4px auto 0;background:var(--gelb);font:400 clamp(20px,6vw,28px)/1 var(--head);text-transform:none;padding:6px 12px;transform:rotate(1.5deg);position:relative}
+#tuer{flex:1;min-height:0;width:100%;display:block;margin-top:-6px;overflow:visible}
+.schild{font:700 13.500px "Atkinson Hyperlegible",sans-serif;fill:#fff}
+.kritzel{font:24px var(--hand);fill:#f3ead2}.kritzel .rot{fill:#ff9d6b}
+.guck{animation:guck 7s ease-in-out infinite}
+@keyframes guck{0%,18%{transform:translateY(74px)}30%,78%{transform:none}90%,100%{transform:translateY(74px)}}
+#start .fuss{flex:none;background:var(--gelb);border-top:7px solid var(--ink);padding:14px max(16px,5vw) 18px;display:grid;gap:10px;justify-items:center;text-align:center}
+#start .fuss>p{max-width:44ch}#start .fuss #s-t{font-size:14px}
+#start .fuss .go{width:100%;max-width:400px}#start .fuss>div{display:flex;gap:10px;width:100%;max-width:400px}#start .fuss .alt{font-size:20px;min-height:46px;padding:8px}
+
+/* ---------- Kopfleiste ---------- */
+#spiel{flex-direction:column;align-items:stretch}
+.kopf{flex:none;background:var(--ink);color:#fff;display:flex;justify-content:center;align-items:center;gap:14px;padding:10px 12px 8px}
+#b-akte{flex:1;max-width:380px;display:block;padding:8px 9px 2px}
+.skala{display:block;position:relative;height:16px;border-radius:3px;background:linear-gradient(90deg,var(--rot) 15%,#6c6872 15% 85%,var(--rot) 85%)}
+.skala i{position:absolute;top:-7px;width:22px;height:28px;margin-left:-11px;transition:left .45s cubic-bezier(.3,1.3,.5,1)}
+.skala .marke{background:var(--pappe);border:2.500px solid var(--ink);border-radius:3px;box-shadow:0 0 0 1.500px #fff}
+.skala .marke::before{content:"";position:absolute;left:3px;right:3px;top:5px;height:9px;background:var(--papier);border-radius:1px}
+.skala .geist{border:2.500px dashed #fff;border-radius:4px;background:#ffffff26}
+.skala.not .geist{border-color:var(--gelb);animation:puls .7s ease-in-out infinite alternate}@keyframes puls{to{transform:scale(1.14)}}
+.enden{display:flex;justify-content:space-between;font-size:13px;line-height:1.2;margin-top:8px}.enden b{font-weight:400}.enden b:nth-child(2){font-weight:700}
+#heim{width:66px;text-align:center;font-size:13px;line-height:1.15}#heim svg{display:block;width:34px;height:31px;margin:0 auto 2px}#heim .f{transition:transform .5s}
+#b-menue{width:44px;height:44px;flex:none}#b-menue svg{width:26px;fill:none;stroke:#fff;stroke-width:2.600;stroke-linecap:round;display:block;margin:auto}
+#a-wort{flex:none;background:var(--ink);color:#fff;text-align:center;font-size:14px;line-height:1.3;padding:0 12px 9px}
+
+/* ---------- Bühne ---------- */
+#buehne{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;align-items:center;gap:12px;padding:14px 14px 0;-webkit-overflow-scrolling:touch}
+#buehne>*{width:100%;max-width:470px;flex:none}
+[data-welt=amt] #buehne{background:linear-gradient(var(--fuge) 3px,#0000 3px) 0 0/44px 44px,linear-gradient(90deg,var(--fuge) 3px,#0000 3px) 0 0/44px 44px,var(--kachel)}
+[data-welt=haus] #buehne{color:#fff;background:linear-gradient(#ffffff1c 2px,#0000 2px) 0 0/46px 46px,linear-gradient(90deg,#ffffff1c 2px,#0000 2px) 0 0/46px 46px,var(--wand)}
+#spiel::after{content:"";position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .5s}#spiel.dunkel::after{opacity:1}
+.leiste{position:sticky;bottom:0;z-index:3;margin-top:auto!important;padding:8px 0 14px;display:grid;gap:12px}.leiste.zwei{grid-template-columns:1fr 1fr}
+.leiste .go{width:100%;box-shadow:0 4px 0 #17131a66}.leiste .go.alt{box-shadow:inset 0 0 0 3px var(--ink),0 4px 0 #17131a66}
+.bericht .leiste,.post .leiste,.pruefen .leiste,.fuehrung .leiste{width:auto!important;max-width:none!important;align-self:stretch;margin-inline:-14px;padding-inline:max(14px,50% - 235px);background:var(--kachel);border-top:3px solid var(--fuge)}
+.tag{font:900 54px/.9 var(--head)}
+.erzaehlt{font-size:17px}[data-welt=amt] .erzaehlt{background:#fff;border:3px solid var(--ink);padding:10px 13px;box-shadow:4px 4px 0 #17131a33}
+
+/* Papier von Amts wegen */
+.brief{background:var(--papier);font:16px/1.42 var(--amtlich);padding:18px 16px 16px;box-shadow:0 5px 0 #17131a33;color:var(--ink);text-align:left}
+.brief header{border-bottom:2px solid var(--ink);padding-bottom:8px;margin-bottom:12px}.brief header b{display:block;font-size:18px;line-height:1.2}.brief header span{font-size:14px;line-height:1.3;display:block;margin-top:3px}
+.brief>p+p{margin-top:10px}.brief .ruege{color:var(--rot);font-weight:700}
+.brief h3{font:700 18px/1.2 var(--amtlich);margin:18px 0 8px}
+.mass li{display:grid;grid-template-columns:58px minmax(0,1fr);gap:12px;align-items:start;padding:8px 0;border-top:1px dashed #17131a77}.mass .bildnis{height:58px;justify-self:center}
+.vorschrift{border:3px solid var(--rot);padding:9px 12px 10px;margin-top:18px}.vorschrift b{color:var(--rot);font-size:17px}
+.brief footer{margin-top:14px;font-size:14px}
+.pruefen .brief ol{counter-reset:n}.pruefen .brief li{counter-increment:n;border-bottom:1px dashed #17131a77}
+.pruefen li button{width:100%;text-align:left;padding:10px 0;min-height:44px}.pruefen .brief li button{display:grid;grid-template-columns:26px minmax(0,1fr)}.pruefen .brief li button::before{content:counter(n) "."}
+.streu{background:#d9d0bd radial-gradient(circle at 3px 3px,#a3967c 1.400px,#0000 1.700px) 0 0/8px 8px;border:5px solid var(--amt);border-top-width:12px;border-radius:6px;padding:8px 12px}
+.streu b{font:400 21px/1 var(--head)}.streu li button{font:18px/1.25 var(--hand);text-decoration:line-through;padding:6px 0}
+
+/* Wand überm Klemmbrett */
+.wand{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;min-height:86px;margin-bottom:-12px}
+.klebe{background:var(--gelb);padding:8px 11px 9px;transform:rotate(-1.6deg);box-shadow:3px 4px 0 #17131a33;font-size:14px;line-height:1.25;align-self:flex-start;margin-bottom:16px}
+.klebe b{display:block;font:400 19px/1.1 var(--head)}.klebe span{display:block;margin-top:2px}
+.lugt{flex:none;width:104px;height:74px;overflow:hidden;margin-right:8px;transition:transform .3s;transform:translateY(8px)}.lugt image,.lugt>g{transform-box:view-box}
+.lugt{object-position:top}.lugt.da{transform:none}
+
+/* Zettel auf dem Klemmbrett */
+#buehne>.brett{flex:1 0 auto;display:flex;min-height:250px;max-height:470px;background:#a9713a;border:4px solid var(--ink);border-radius:10px;padding:26px 11px 11px;position:relative}
+.brett::before{content:"";position:absolute;z-index:3;top:-9px;left:50%;width:110px;height:27px;margin-left:-55px;background:#b9bdc4;border:4px solid var(--ink);border-radius:7px 7px 3px 3px;pointer-events:none}
+#zettel{flex:1;position:relative;background:var(--papier) linear-gradient(#0000 31px,#8ccdf288 31px,#8ccdf288 32px,#0000 32px) 0 12px/100% 32px;padding:14px 15px;display:flex;flex-direction:column;gap:14px;touch-action:pan-y;cursor:grab;box-shadow:0 4px 0 #17131a55}
+#zettel.fort{transition:transform .3s ease-in,opacity .3s!important;opacity:0}#zettel.fort.akte{transform:translateX(110%) rotate(8deg)!important}#zettel.fort.weg{transform:translate(-60%,70%) rotate(-38deg) scale(.25)!important}
+.foto{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center}
+.foto .bildnis{height:104px;background:#8ccdf2;border:6px solid #fff;outline:3px solid var(--ink);transform:rotate(-3deg);width:112px;overflow:hidden}
+.foto h2{font:400 27px/1 var(--head)}.foto p{font-size:14px;line-height:1.3;margin-top:3px;background:var(--papier)}.foto small{align-self:start;font-size:13px;background:var(--papier)}
+.satz{font:27px/1.42 var(--hand);text-wrap:pretty;margin:auto 0}
+.wort{cursor:pointer;-webkit-box-decoration-break:clone;box-decoration-break:clone;padding:2px 3px;border-radius:2px;touch-action:pan-y}
+.s0{border-bottom:3px dashed var(--amt);color:var(--amt)}
+.s1{font:700 .82em/1.5 var(--amtlich);background:#fff;box-shadow:0 0 0 2px var(--amt);color:var(--amt);padding:2px 6px}
+.s2{font:700 .82em/1.5 var(--amtlich);background:var(--rot);color:#fff;padding:3px 7px}
+.wort.neu{animation:schlag .16s ease-out}@keyframes schlag{from{opacity:.2}}
+.wort.zittert{animation:zittern .07s linear 7 alternate;display:inline-block}@keyframes zittern{from{transform:translateX(-3px)}to{transform:translateX(3px)}}
+#druck{position:absolute;left:50%;top:50%;font:900 46px/1 var(--head);text-transform:uppercase;white-space:nowrap;padding:8px 14px 5px;border:6px solid;border-radius:8px;opacity:0;transform:translate(-50%,-50%) rotate(-9deg);pointer-events:none;background:#fbf8efe0}
+#druck.akte{color:var(--rot)}#druck.weg{color:#5d4a2c}
+#druck.akte:not(.halb),#druck.weg:not(.halb){opacity:1;animation:stempeln .16s cubic-bezier(.3,0,.9,.6)}@keyframes stempeln{from{opacity:0;transform:translate(-50%,-50%) rotate(-9deg) scale(2.300)}}
+#tipp{background:#fff;border:3px solid var(--ink);padding:8px 12px;font-size:15px;line-height:1.35}#tipp:empty{display:none}
+
+/* Bildnisse */
+.bildnis{position:relative;display:flex;justify-content:center;align-items:flex-end}
+.bildnis img,.bildnis .katze{display:block;flex:none;height:100%;width:auto}
+.balken{position:absolute;left:16%;right:16%;top:var(--auge);height:17%;transform:translateY(-50%) rotate(-2deg);background:#000}
+.st2 .balken::after{content:"Gefährder";position:absolute;left:50%;top:270%;transform:translate(-50%,0) rotate(-7deg);background:var(--rot);color:#fff;font:400 15px/1 var(--head);padding:4px 7px 3px}
+.mass .st2 .balken::after,.reihe .st2 .balken::after,.mappen .st2 .balken::after{display:none}
+
+.fuehrung h2{font:400 36px/1 var(--head)}
+.reihe{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.reihe button{background:#fff;border:3px solid var(--ink);padding:6px 4px 7px;display:grid;gap:4px;justify-items:center;border-radius:4px;box-shadow:0 4px 0 #17131a44}.reihe .bildnis{height:clamp(64px,11vh,92px);width:100%}.reihe button:active{background:var(--gelb)}
+.reihe span:last-child{font:400 18px/1.05 var(--head);text-align:center;overflow-wrap:anywhere}
+
+/* ---------- Nacht ---------- */
+/* Das Bild nimmt den Platz, den Text und Teller übrig lassen */
+#buehne>.redet{display:flex;flex-direction:column;align-items:center;flex:1 1 auto}
+.redet .bildnis{flex:1 1 130px;min-height:64px;max-height:230px;width:100%;margin-top:auto}.redet .bildnis>*{position:absolute;bottom:0;left:50%;transform:translateX(-50%);height:100%;max-width:none}
+.redet .blase{flex:none}
+.blase{position:relative;z-index:1;width:100%;background:#fff;color:var(--ink);border:4px solid var(--ink);border-radius:6px;padding:11px 14px 13px;box-shadow:0 5px 0 #0004;min-height:96px}
+.blase b{font:400 21px/1 var(--head);display:block;margin-bottom:4px}.blase p{font-size:18px;line-height:1.38;text-wrap:pretty}
+.nacht .spuele{margin:auto 0 0!important;display:flex;align-items:center;justify-content:center;gap:14px;padding:14px 0 16px;position:relative}
+.spuele::before{content:"";position:absolute;z-index:0;inset:34% -50vw 0;background:var(--tisch);border-top:7px solid #b63f1d}
+.spuele>*{position:relative}#teller{width:min(56vw,33vh,290px);aspect-ratio:1;touch-action:none;cursor:grab;flex:none}
+.neben{color:var(--ink);font-size:15px;line-height:1.3;max-width:128px;align-self:flex-end}.neben b{font:400 20px/1.05 var(--head)}
+#b-schrubb{margin-top:8px;min-height:44px;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px;font-weight:700}#b-schrubb:disabled{opacity:.5}
+.antworten{display:grid;gap:12px;margin:auto 0!important;padding-bottom:18px}.antworten .go{min-height:62px;box-shadow:0 5px 0 #0005;width:100%}
+.schlaf .leiste .go{background:var(--gelb);color:var(--ink)}
+
+/* ---------- Ende und Akten ---------- */
+.inh{width:100%;max-width:620px;margin:0 auto;padding:20px 16px 40px}
+.inh h2{font:900 clamp(40px,11.500vw,62px)/.95 var(--head);overflow-wrap:anywhere}.inh>p{font-size:18px;margin-top:11px}.inh>h3{font:400 29px/1 var(--head);margin-top:30px}.inh .klein{font-size:15px}
+#ende{flex-direction:column;overflow-y:auto;background:var(--c)}#ende .inh{-webkit-user-select:text;user-select:text}
+#ende .kunst{flex:none;height:clamp(170px,34vh,310px);display:flex;justify-content:center;border-bottom:7px solid var(--ink);background:radial-gradient(circle at 2px 2px,#17131a26 1.500px,#0000 1.700px) 0 0/9px 9px;padding-top:12px}.kunst .bildnis{width:min(330px,90%)}.kunst .balken{left:31%;right:31%}
+#ende .brief{margin-top:18px;transform:rotate(-.4deg)}
+.inh>.kuehl{background:#fff;border:3px solid var(--ink);padding:12px 14px;font:22px/1.3 var(--hand);transform:rotate(.7deg);margin-top:18px}
+dialog{border:0;padding:0;margin:0 auto;width:100%;max-width:640px;height:100%;max-height:100%;overflow-y:auto;color:var(--ink);overscroll-behavior:contain}dialog::backdrop{background:#17131ac0}
+#akten{background:var(--pappe)}#regeln{background:#8ccdf2}#regeln h3+p{margin-top:8px}
+.bilanz{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}.bilanz div{background:var(--ink);color:#fff;padding:12px 12px 10px;border-radius:4px}.bilanz dd{font:900 62px/.85 var(--head)}.bilanz dt{font-size:15px;line-height:1.25;margin-top:4px}.bilanz div:last-child{background:var(--rot)}
+.bilanz div{display:flex;flex-direction:column}
+.mappen{margin-top:12px;display:grid;gap:10px}.mappen li{background:var(--papier);border:3px solid var(--ink);border-radius:4px;padding:11px;display:grid;grid-template-columns:78px minmax(0,1fr);gap:12px}
+.mappen .bildnis{height:78px;align-self:start}.mappen h3{font:400 24px/1 var(--head);display:inline;margin-right:8px}.stufe{font:700 14px/1 var(--amtlich);padding:3px 6px 1px;background:#cfe3da;display:inline-block}.st1 .stufe{background:var(--gelb)}.st2 .stufe{background:var(--rot);color:#fff}
+.mappen p{font:15px/1.35 var(--amtlich);margin-top:7px}
+
+/* ---------- Kleine und breite Schirme ---------- */
+@media(max-height:700px){
+  .go{min-height:46px;font-size:21px;padding:9px 14px}#start .fuss{padding-block:10px 12px;gap:8px}#start .fuss>p{font-size:15px;line-height:1.35}
+  #buehne{gap:9px;padding-top:9px}.wand{min-height:70px}.lugt{width:86px;height:60px}.klebe{font-size:13px}
+  .foto .bildnis{height:78px;width:88px}.satz{font-size:24px;line-height:1.36}#buehne>.brett{min-height:216px}#tipp{font-size:14px;padding:6px 10px}
+  .blase{min-height:0;padding:8px 12px 10px}.blase p{font-size:16.500px;line-height:1.33}.redet .bildnis{flex-basis:80px}.nacht .erzaehlt{font-size:15px;line-height:1.35}#teller{width:min(50vw,29vh)}.nacht .spuele{padding:8px 0 10px}.neben{font-size:14px}.neben b{font-size:18px}
+}
+@media(max-height:640px){.satz{font-size:21px;line-height:1.4}#zettel{gap:8px;padding:10px 12px}.foto .bildnis{height:66px;width:74px;border-width:4px}.foto h2{font-size:23px}#buehne>.brett{padding:20px 8px 8px;min-height:190px}.leiste{padding:6px 0 9px}}
+@media(orientation:landscape) and (min-width:640px){
+  #start{flex-direction:row}#start .fuss{width:min(40%,400px);align-content:center;border-top:0;border-left:7px solid var(--ink);overflow-y:auto}
+  #start h1{font-size:min(11vw,17vh)}
+}
+@media(min-width:700px) and (min-height:701px){#buehne>*{max-width:540px}.satz{font-size:31px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

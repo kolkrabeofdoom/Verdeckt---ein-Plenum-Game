@@ -1,0 +1,58 @@
+# Verdeckt: ein Plenum-Game
+
+Ein satirisches Papierkram-Spiel für das Handy. Du bist Micha, verdeckter Ermittler im besetzten Haus. Tagsüber schreibst du Berichte für die Behörde, auf dem Klo, denn nur das lässt sich abschließen. Nachts spülst du ab und wirst langsam Teil des Hauses.
+
+Jeder Bericht macht aus harmlosen Leuten Gefährder. Aus „Ulla strickt einen Schal“ wird „Ulla produziert in Serie Textilien zur Vermummung“. Steht zu wenig drin, zieht die Behörde dich ab. Steht zu viel drin, kommt Behrens. Foucault, die Katze, sieht alles.
+
+Vorgeschichte zu [Plenum: das Spiel](https://github.com/kolkrabeofdoom/Plenum). Tag zehn wird die Nacht, in der es spielt.
+
+![Startbild, ein Zettel, Dienstpost und Abwasch](bilder/verdeckt.png)
+
+> **Stand:** Version 0.1.0 ist ein Prototyp mit den ersten drei von zehn Tagen. Die anderen sieben werden derzeit observiert.
+
+## Spielen
+
+Herunterladen, entpacken, `index.html` im Browser öffnen. Das geht ohne Installation und ohne Netz.
+
+- **Morgens** kommt Dienstpost: Lob, Rüge und jeden Tag eine neue Vorschrift. Die alten gelten weiter.
+- **Tagsüber** liegen Zettel auf dem Klemmbrett. Tipp auf ein Wort, und es wird amtlicher. Nach rechts wischen heißt ab in den Bericht, nach links ins Katzenklo. Pfeiltasten und Knöpfe gehen auch.
+- **Nachts** wischst du mit dem Finger Teller sauber. Neben dir steht, wer heute am meisten von dir abbekommen hat.
+
+**Die Akte** darf nie leer und nie voll sein. Über Nacht wird sie dünner, denn die Behörde langweilt sich schnell. **Zuhause** wächst beim Abwasch. Über Leute, mit denen du dich verstehst, lügt deine Hand nicht mehr so gut.
+
+## Worum es geht
+
+Michel Foucault, der andere, hat in „Überwachen und Strafen“ beschrieben, wie Akten, Prüfungen und Beobachtung die Leute erst herstellen, die sie angeblich nur erfassen. Hier passiert das mit Ulla: Wer lange genug als gefährlich geführt wird, bekommt Besuch und strickt danach wirklich Sturmhauben. Die Schlussabrechnung nennt deshalb zwei Zahlen: Gefährder vorgefunden und Gefährder hergestellt.
+
+Alle Figuren sind erfunden.
+
+## Datenschutz
+
+Keine Cookies, keine Statistik, kein Konto. Die Seite lädt nur ihre eigenen Dateien und verbietet sich per Content Security Policy jede Verbindung nach draußen. Der Spielstand liegt nur im eigenen Browser und wird beim Laden geprüft. Eine Akte über dich führen schon andere.
+
+## Aufbau
+
+Kein Framework, kein Build, keine Abhängigkeiten. Was im Ordner liegt, läuft im Browser.
+
+- `texte.js`: Leute, Zettel, Dienstpost, Nachtszenen und Enden. Wer etwas dazuschreiben will, braucht nur diese Datei. Über jedem Abschnitt steht, wie es geht.
+- `regeln.js`: Regeln, Spielstand und ganz oben die Stellschrauben für das Gleichgewicht
+- `oberflaeche.js`, `index.html` und `stil.css`: was mensch sieht, hört und antippt
+- `bilder/` und `schriften/`
+- `tests/`: passt auf, dass alles zusammenpasst
+
+## Tests
+
+Nötig ist nur Node.js, keine weiteren Pakete.
+
+```sh
+npm test          # Dateien, Texte und Sprache, 4000 Zufallspartien, 4000 zerstörte Spielstände, Gleichgewicht
+npm run balance   # Wie Partien je nach Spielweise ausgehen
+```
+
+## Lizenz
+
+Der Code steht unter der [GNU Affero General Public License, Version 3](LICENSE). Du darfst ihn nutzen, verändern und weitergeben. Wer eine veränderte Fassung weitergibt oder online anbietet, muss deren Quelltext unter derselben Lizenz offenlegen.
+
+**Bilder und Musik** stehen unter [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de), der [volle Text](lizenzen/CC-BY-NC-SA-4.0.txt) liegt bei. Nenne bei den Bildern kolkrabeofdoom und „Verdeckt: ein Plenum-Game“, verweise auf die Lizenz und mach Änderungen kenntlich. Geld verdienen darf mensch damit nicht. Musik kommt später, von Linksradikaler Verdachtsfall.
+
+**Schriften:** Londrina Solid, Atkinson Hyperlegible, Courier Prime und Patrick Hand stehen unter der SIL Open Font License 1.1, die Texte liegen in [`lizenzen/`](lizenzen).
