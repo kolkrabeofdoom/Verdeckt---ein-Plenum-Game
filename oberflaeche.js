@@ -8,18 +8,23 @@ const ruhig=matchMedia('(prefers-reduced-motion:reduce)');
 /* ---------- Speicher ---------- */
 const KEY='verdeckt-1';
 let S=null,gespeichert=null; /* gespeichert: was nach dem letzten Lesen oder Schreiben dieses Tabs im Speicher stand */
-const M={enden:[],st:'prakt',erkl:{}}; /* überdauert den Dienst: Enden, Dienstgrad, und was Thorsten schon gefragt hat */
-const merk=()=>{try{const t=JSON.stringify({leise:KLANG.leise,enden:M.enden,st:M.st,erkl:M.erkl,lauf:S&&!S.aus?S:null});localStorage.setItem(KEY,t);gespeichert=t}catch{}};
+const M={enden:[],letzt:null,st:'prakt',erkl:{}}; /* überdauert den Dienst: Enden, das letzte davon (liest „Plenum: das Spiel“), Dienstgrad, und was Thorsten schon gefragt hat */
+const merk=()=>{try{const t=JSON.stringify({leise:KLANG.leise,enden:M.enden,letzt:M.letzt,st:M.st,erkl:M.erkl,lauf:S&&!S.aus?S:null});localStorage.setItem(KEY,t);gespeichert=t}catch{}};
 function lade(){
   let r={};
   try{gespeichert=localStorage.getItem(KEY);r=JSON.parse(gespeichert)||{}}catch{}
   KLANG.leise=r.leise===true;M.enden=Array.isArray(r.enden)?[...new Set(r.enden)].filter(i=>typeof i==='string'&&Object.hasOwn(ENDEN,i)):[];
+  M.letzt=M.enden.includes(r.letzt)?r.letzt:M.enden.at(-1)??null;
   S=r.lauf?heil(r.lauf):null;
   /* Wer neu ist, fängt im Praktikum an. Wer schon ein Ende kennt, hat ausgelernt. */
   M.st=typeof r.st==='string'&&Object.hasOwn(STUFEN,r.st)?r.st:M.enden.length?'plan':'prakt';
   M.erkl={};if(r.erkl&&typeof r.erkl==='object')for(const i of ['aus',...Object.keys(FRAGEN)])if(r.erkl[i]===1)M.erkl[i]=1;
 }
 lade();
+/* „Plenum: das Spiel“ liegt auf derselben Adresse. Hat mensch dort über Micha entschieden, steht hier, wie. Gelesen wird nur dieses eine Wort. */
+function ausPlenum(){
+  try{const m=JSON.parse(localStorage.getItem('plenum-spiel-1')).micha;return typeof m==='string'&&Object.hasOwn(SAGT.ausPlenum,m)?SAGT.ausPlenum[m]:''}catch{return''}
+}
 
 /* ---------- Bilder ---------- */
 /* Foucaults Pupillen sind extra, weil sie sich bewegen */
@@ -141,10 +146,10 @@ function anzeigen(){
 const massnahmen=l=>l.length?`<h3>${POST.massnahmen}</h3><ul class="mass">${l.map(([i,st])=>`<li>${kopf(i,st)}<p>${MASSNAHMEN[i][st-1]}</p></li>`).join('')}</ul>`:'';
 const ruege=p=>VORSCHRIFTEN.find(v=>v.p===p).ruege;
 function post(){
-  const p=S.post,n=p.fehlt,t=S.tag-1,v=VORSCHRIFTEN[t],brief=POST.brief[S.tag],ruegen=p.verstoss.map(x=>'Rüge: '+ruege(x));
+  const p=S.post,gruss=S.tag===1?ausPlenum():'',n=p.fehlt,t=S.tag-1,v=VORSCHRIFTEN[t],brief=POST.brief[S.tag],ruegen=p.verstoss.map(x=>'Rüge: '+ruege(x));
   const text=brief?[...brief.slice(0,1),...ruegen,...brief.slice(1)]:[POST[p.urteil],...ruegen,n?POST.fehlt[+(n>1)].replace('{n}',n):'',POST.schwund[t]].filter(Boolean);
   text.push(...nebenpost(S));
-  baue('amt','post',`<h2 class="tag">Tag ${S.tag}<small>${TAGE[t].titel}</small></h2><p class="erzaehlt">${POST.lage[t]}</p>
+  baue('amt','post',`<h2 class="tag">Tag ${S.tag}<small>${TAGE[t].titel}</small></h2><p class="erzaehlt">${POST.lage[t]}</p>${gruss?`<div class="gruss">${gruss.map(x=>`<p>${x}</p>`).join('')}</div>`:''}
   <article class="brief"><header><b>${POST.kopf}</b><span>${POST.vermerk}</span></header>${text.map(t=>`<p${t.startsWith('Rüge')?' class="ruege"':''}>${t}</p>`).join('')}${massnahmen(p.mass)}${v?`<div class="vorschrift"><b>${POST.neu}</b><p>${v.t}</p></div>`:''}<footer>${POST.fuss[S.tag-1]}</footer></article>
   <div class="leiste"><button type="button" class="go" id="b-auf">${POST.knopf[t]}</button></div>`);
   if(t)KLANG.papier();
@@ -326,7 +331,7 @@ function enden(){
   auf($('sammlung'));
 }
 function ende(){
-  const x=ENDEN[S.aus],neuE=!M.enden.includes(S.aus);if(neuE)M.enden.push(S.aus);merk();
+  const x=ENDEN[S.aus],neuE=!M.enden.includes(S.aus);if(neuE)M.enden.push(S.aus);M.letzt=S.aus;merk();
   $('ende').style.setProperty('--c',x.c);q('#ende .kunst').innerHTML=kopf(x.wer,S.aus==='selbst'?1:0);
   const d=q('#ende .inh');
   d.innerHTML=`<h2>${x.n}</h2>${x.t.map(t=>`<p>${t}</p>`).join('')}${S.aus==='befoerdert'?zeugnis():S.aus==='raus'?woran():''}

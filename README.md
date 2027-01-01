@@ -10,7 +10,7 @@ Vorgeschichte zu [Plenum: das Spiel](https://github.com/kolkrabeofdoom/Plenum). 
 
 ![Startbild, ein Zettel, Kollege K., die Lesung und der letzte Abwasch](bilder/verdeckt.png)
 
-> **Stand:** Version 0.11.0. Alle zehn Tage und alle acht Enden sind spielbar. Für die 1.0 fehlen noch Leute, die es durchspielen und sich beschweren.
+> **Stand:** Version 0.12.0. Alle zehn Tage und alle acht Enden sind spielbar. Für die 1.0 fehlen noch Leute, die es durchspielen und sich beschweren.
 
 ## Spielen
 
@@ -42,6 +42,7 @@ Alle acht Enden gibt es in jedem Dienstgrad.
 - ein Tag, an dem alle ihre eigene Akte vorlesen
 - ein Zettel, der keiner werden will
 - lose Fäden aus dem ersten Spiel: ein Minister, ein Enkel, ein Saugroboter und eine Unterschrift, die jeden Tag etwas lesbarer wird
+- ein Draht ins erste Spiel: Wer beide im selben Browser spielt, dem merkt das eine an, wie das andere ausging. Gelesen wird nur das, und es bleibt im Browser.
 - eine Klotür, an die mensch klopfen kann
 - acht Sorten Geschirr, davon eine mit wasserlöslicher Tinte
 

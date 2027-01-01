@@ -489,7 +489,11 @@ drunter:'So hat dich die Behörde morgen früh vergessen.',
 spaet:{9:'Die Akte liegt auf dem Küchentisch.',10:'Die Akte ist zu Ende geschrieben.'},
 /* Wer auf dem Startbild an die Klotür klopft: [beim wievielten Mal]. Beim letzten kommt Klopapier unter der Tür durch. neujahr gilt am 31. Dezember und am 1. Januar. */
 klopf:{3:'„Besetzt!“',4:'„Immer noch besetzt!“',5:'„Thorsten, bist du das?“',6:'„Ja, das ist politisch gemeint!“',7:'„Hier. Mehr hab ich nicht.“'},
-neujahr:'„Besetzt! Und ein frohes neues Jahr!“',klopapier:['Nur für den','Dienstgebrauch'],
+neujahr:'„Besetzt! Und ein frohes neues Jahr!“',/* Ein Zettel am ersten Morgen, von Micha an dich. Kommt nur, wenn mensch in „Plenum: das Spiel“ im selben Browser über ihn entschieden hat. */
+ausPlenum:{
+raus:['An der Klotür klebt ein Zettel, in deiner eigenen Handschrift:','„In der anderen Nacht hast du mich rausgeworfen. Heute bist du ich. Diesmal vielleicht nett sein? Micha“'],
+bleibt:['An der Klotür klebt ein Zettel, in deiner eigenen Handschrift:','„In der anderen Nacht durfte ich bleiben. Jetzt zeig mal, wie ich das verdient habe. Micha“']},
+klopapier:['Nur für den','Dienstgebrauch'],
 tuer:['Kurze Frage:','S. 9!','MIETE?','nein'],
 heim:[[25,'zu Besuch'],[45,'auf Probe'],[70,'gehört dazu'],[101,'daheim']],
 stufen:['unbescholten','auffällig','Gefährder'],
