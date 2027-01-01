@@ -10,7 +10,7 @@ Vorgeschichte zu [Plenum: das Spiel](https://github.com/kolkrabeofdoom/Plenum). 
 
 ![Startbild, ein Zettel, Kollege K., die Lesung und der letzte Abwasch](bilder/verdeckt.png)
 
-> **Stand:** Version 1.0. Der Einsatz gilt als abgeschlossen, das Klo bleibt besetzt. Wer über etwas stolpert, schreibt es bitte als [Issue](https://github.com/kolkrabeofdoom/Verdeckt---ein-Plenum-Game/issues) auf. Amtliche Wörter sind nicht nötig.
+> **Stand:** Version 1.1. Der Einsatz gilt als abgeschlossen, das Klo bleibt besetzt. Wer über etwas stolpert, schreibt es bitte als [Issue](https://github.com/kolkrabeofdoom/Verdeckt---ein-Plenum-Game/issues) auf. Amtliche Wörter sind nicht nötig.
 
 ## Spielen
 
@@ -43,6 +43,7 @@ Alle acht Enden gibt es in jedem Dienstgrad.
 - ein Zettel, der keiner werden will
 - lose Fäden aus dem ersten Spiel: ein Minister, ein Enkel, ein Saugroboter und eine Unterschrift, die jeden Tag etwas lesbarer wird
 - ein Draht ins erste Spiel: Wer beide im selben Browser spielt, dem merkt das eine an, wie das andere ausging. Gelesen wird nur das, und es bleibt im Browser.
+- eine Ergebniskarte aus Emojis zum Teilen, der Ausgang ist natürlich geschwärzt
 - eine Klotür, an die mensch klopfen kann
 - acht Sorten Geschirr, davon eine mit wasserlöslicher Tinte
 
@@ -76,6 +77,7 @@ Kein Framework, kein Build, keine Abhängigkeiten. Was im Ordner liegt, läuft i
 - `oberflaeche.js`, `index.html` und `stil.css`: was mensch sieht und antippt. Hier wird nur angezeigt, entschieden wird in `regeln.js`.
 - `klang.js`: Geräusche und Musik
 - `geschirr.js`: der Abwasch zum Wischen
+- `teilen.js`: das Ergebnis als kleine Karte aus Emojis, zum Kopieren oder für Bluesky
 - `bilder/`, `schriften/` und `musik/`: Welches Stück wann läuft, steht in `klang.js`. `Linksradikaler-Verdachtsfall-Besetzt.mp3` ist zum Mitnehmen, das Spiel selbst braucht die Datei nicht.
 - `tests/`: passt auf, dass alles zusammenpasst
 

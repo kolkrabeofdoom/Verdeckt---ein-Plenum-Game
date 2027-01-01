@@ -505,6 +505,13 @@ zu:'Noch unter Verschluss'
 };
 
 /* ---------- Enden ---------- */
+/* Die Karte zum Teilen. tag: je Tag ein Kästchen, von ruhig bis brenzlig. unklar steht bei Tagen aus alten Spielständen.
+   ende ist die Schwärzung, für Tage, die es nicht mehr gab, und für den Ausgang. Mit Adresse muss alles unter 300 Zeichen bleiben, mehr nimmt Bluesky nicht. */
+const KARTE={
+kopf:'VERDECKT 📁 {n}',tag:['🟩','🟨','🟥'],unklar:'⬜',lesung:'📖',letzter:'✍️',ende:'⬛',
+zahlen:['🚨 {n} Gefährder hergestellt','🐈‍⬛ {n} Zettel im Katzenklo','🧽 {n} Teller gespült'],
+ausgang:'Ausgang: ',adresse:'https://kolkrabeofdoom.github.io/Verdeckt---ein-Plenum-Game/'
+};
 const ENDEN={
 abzug:{n:'Abgezogen',wer:'mi',c:'#8ccdf2',t:['Deine Akte war zu dünn. Ein Haus, über das nichts zu sagen ist, gibt es für die Behörde nicht. Ab Montag observierst du den Kleingartenverein Morgentau e. V. Dort soll jemensch laut über eine Hecke nachgedacht haben.','Der gute Lappen hängt noch am Haken. Niemensch benutzt ihn. Sie glauben, du kommst wieder.']},
 behrens:{n:'Großeinsatz',wer:'be',c:'#ffffff',t:['Deine Akte war so dick, dass Behrens mit drei Hundertschaften, einem Hubschrauber und einem Boot kommt. Das Haus liegt nicht am Wasser. Sichergestellt werden ein Schal, eine Gurke und vorläufig der Hund.','Du stehst mit erhobenen Händen zwischen den anderen. „Keine Angst, Kleiner“, flüstert Ulla. „Das erste Mal ist immer komisch.“']},

@@ -335,11 +335,13 @@ function ende(){
   $('ende').style.setProperty('--c',x.c);q('#ende .kunst').innerHTML=kopf(x.wer,S.aus==='selbst'?1:0);
   const d=q('#ende .inh');
   d.innerHTML=`<h2>${x.n}</h2>${x.t.map(t=>`<p>${t}</p>`).join('')}${S.aus==='befoerdert'?zeugnis():S.aus==='raus'?woran():''}
-  <div class="kn"><button type="button" class="go" id="e-neu">Noch mal von vorn</button><button type="button" class="go alt" id="e-kopie">Akte kopieren</button><button type="button" class="go alt" id="e-enden">Alle Enden</button><button type="button" class="go alt" id="e-start">Startseite</button></div>
+  <div class="kn"><button type="button" class="go" id="e-neu">Noch mal von vorn</button><button type="button" class="go alt" id="e-teil" aria-expanded="false" aria-controls="e-karte">Ergebnis teilen</button><button type="button" class="go alt" id="e-kopie">Akte kopieren</button><button type="button" class="go alt" id="e-enden">Alle Enden</button><button type="button" class="go alt" id="e-start">Startseite</button></div>
+  <section id="e-karte" class="teil" aria-label="Ergebnis teilen" hidden></section>
   <p class="klein">${neuE?'Neues Ende.':'Kennst du schon.'} ${M.enden.length} von ${Object.keys(ENDEN).length} gefunden. Dienstgrad: ${GRADE[S.st].n}.</p>
   <h3>Das hast du hergestellt</h3>${aktenHtml()}`;
   balken($('ende'));zeig('ende');$('ende').scrollTop=0;if(!KLANG.kennt(S.aus))KLANG.ende(['bleib','geheim'].includes(S.aus));
   $('e-enden').onclick=enden;$('e-neu').onclick=beginne;$('e-start').onclick=()=>zeig('start');
+  const lauf=S;$('e-teil').onclick=()=>{const k=$('e-karte');k.hidden=!k.hidden;$('e-teil').setAttribute('aria-expanded',!k.hidden);if(!k.hidden){teilkarte(k,offen=>ergebniskarte(lauf,offen));k.scrollIntoView({block:'nearest'})}};
   $('e-kopie').onclick=async()=>{
     const t=`AKTE, Objekt: besetztes Haus\n\n${S.archiv.map(a=>`Tag ${a.tag}: ${satz(a.id,a.w)}`).join('\n')||'Keine Vorkommnisse.'}\n\n${SAGT.bilanz[0]}: 0\n${SAGT.bilanz[1]}: ${hergestellt(S).length}\n\nDienstgrad: ${GRADE[S.st].n}\nAusgang: ${x.n}`;
     try{await navigator.clipboard.writeText(t);$('e-kopie').textContent='Akte kopiert'}catch{$('e-kopie').textContent='Kopieren blockiert'}

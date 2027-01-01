@@ -63,7 +63,7 @@ const austeilen=s=>{s.zettel=tagVon(s).leute.map(i=>({id:fassung(s,i,s.tag),w:[0
 
 function neu(st='plan'){
   const s={v:1,st,tag:1,phase:'post',akte:MASS.akte,zuhause:MASS.zuhause,punkte:{},vorher:{},nah:[],zettel:[],i:0,archiv:[],weg:[],ruegen:0,
-    post:ohneBericht(),morgen:null,nacht:null,fuehrung:null,antwort:null,verraten:null,gekuendigt:false,gekickert:false,lesung:[],aus:null};
+    post:ohneBericht(),morgen:null,nacht:null,fuehrung:null,antwort:null,verraten:null,gekuendigt:false,gekickert:false,lesung:[],tage:[],aus:null};
   austeilen(s);return s;
 }
 function gelesen(s){
@@ -139,6 +139,7 @@ function abgeben(s){
 function vorbei(s){
   const voll=s.akte>=100;s.akte=Math.min(100,s.akte);
   if((s.punkte.mi||0)>=MASS.selbst)schluss(s,'selbst');else if(voll)schluss(s,'behrens');else return false;
+  s.tage.push(2);
   return true;
 }
 /* Jemensch steht in der Tür und will etwas: erst die Antwort, dann geht es in die Küche */
@@ -198,6 +199,8 @@ function antworte(s,n){
   s.phase='schlaf';
 }
 /* Ein neuer Morgen: Die Akte wird dünner, und was drinsteht, hat Folgen */
+/* Wie brenzlig der Tag war, für die Karte zum Teilen: 0 ruhig, 1 knapp, 2 Gefahr. abends und morgens ist die Dicke der Akte. */
+const brenzlig=(abends,morgens)=>abends>=95||morgens<=5?2:abends>=85||morgens<=15?1:0;
 function schlafe(s){
   if(!dran(s,'schlaf'))return;
   if(tagVon(s).letzter)return schluss(s,s.nacht.antwort===1?'befoerdert':s.weg.length>=MASS.gegenakte?'geheim':gruende(s).length?'raus':'bleib');
@@ -205,7 +208,7 @@ function schlafe(s){
   const alt=s.vorher;
   s.post={...s.morgen,mass:Object.keys(LEUTE).filter(i=>stand(s,i)>ampel(alt[i]||0)).map(i=>[i,stand(s,i)])};
   s.morgen=null;s.nacht=null;s.tag++;
-  s.akte=klemm(s.akte-schwund(s,s.tag),0,100);
+  const abends=s.akte;s.akte=klemm(abends-schwund(s,s.tag),0,100);s.tage.push(brenzlig(abends,s.akte));
   s.zuhause=klemm(s.zuhause-MASS.besuch*s.post.mass.length,0,100);
   if(hergestellt(s).filter(i=>i!=='mi').length>=MASS.leer)return schluss(s,'befoerdert');
   if(s.akte<=0&&zaehlt(s))return schluss(s,'abzug');
@@ -236,7 +239,8 @@ function heil(l){
       archiv:liste(l.archiv,alt),weg:liste(l.weg,alt),
       ruegen:g(l.ruegen,0,99),post:post(l.post),morgen:null,nacht:null,fuehrung:l.fuehrung==null?null:l.fuehrung==='keiner'?'keiner':person(l.fuehrung),
       antwort:null,verraten:l.verraten==null?null:person(l.verraten),gekuendigt:l.gekuendigt===true,gekickert:l.gekickert===true,
-      lesung:liste(l.lesung||[],x=>{const e={tag:g(x.tag,1,TAGE.length),id:zettel(x,()=>({})).id,alt:w(x.alt),w:w(x.w),ja:nur(x.ja,[null,true,false])};if(!Array.isArray(LESUNG[wer(e.id)])||!summe(e.alt)||e.w.some((v,i)=>v>e.alt[i]))throw 0;return e},MASS.lesung),aus:null};
+      lesung:liste(l.lesung||[],x=>{const e={tag:g(x.tag,1,TAGE.length),id:zettel(x,()=>({})).id,alt:w(x.alt),w:w(x.w),ja:nur(x.ja,[null,true,false])};if(!Array.isArray(LESUNG[wer(e.id)])||!summe(e.alt)||e.w.some((v,i)=>v>e.alt[i]))throw 0;return e},MASS.lesung),tage:liste(l.tage||[],x=>nur(x,[null,0,1,2]),tag-1),aus:null};
+    while(s.tage.length<tag-1)s.tage.unshift(null); /* Spielstände vor 1.1 wissen das nicht */
     if(s.zettel.length!==t.leute.length||s.zettel.some((x,i)=>wer(x.id)!==t.leute[i])||!!s.lesung.length&&!t.lesung&&!t.letzter)return null;
     if(t.lesung?!['post','lesung','nacht','schlaf'].includes(phase):phase==='lesung')return null;
     if(t.letzter&&!['post','bericht','nacht','schlaf'].includes(phase))return null;

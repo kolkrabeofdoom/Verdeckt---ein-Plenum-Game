@@ -2,8 +2,8 @@
 const fs=require('fs'),vm=require('vm'),{join}=require('path');
 module.exports=()=>{
   const o=join(__dirname,'..'),lies=f=>fs.readFileSync(join(o,f),'utf8');
-  const namen='LEUTE,TAGE,GRADE,FRAGEN,STUFEN,NEBENPOST,KICKER,kicker,kickere,nebenpost,ZETTEL,VORSCHRIFTEN,POST,MASSNAHMEN,FUEHRUNG,EREIGNISSE,AUSSCHUSS,LESUNG,NAECHTE,TELLER,SAGT,ENDEN,ZEUGNIS,MASS,VERBOTEN,PRUEFUNG,neu,gelesen,tippe,lege,hole,gewicht,summe,satz,kern,wer,stand,ampel,bekannt,vorschriften,aussicht,einreichen,benenne,ereignis,beschuldige,nachEreignis,zurueck,stehe,naechster,gestanden,gruende,gespuelt,antworte,schlafe,zeile,szeneJetzt,stufenwort,hergestellt,heil,hoechste';
-  return vm.runInNewContext(lies('texte.js')+lies('regeln.js')+`;({${namen}})`,{console,Object,Array,Number,JSON,Math,Set,String});
+  const namen='LEUTE,TAGE,GRADE,FRAGEN,STUFEN,NEBENPOST,KICKER,kicker,kickere,nebenpost,ZETTEL,VORSCHRIFTEN,POST,MASSNAHMEN,FUEHRUNG,EREIGNISSE,AUSSCHUSS,LESUNG,NAECHTE,TELLER,SAGT,ENDEN,ZEUGNIS,MASS,VERBOTEN,PRUEFUNG,neu,gelesen,tippe,lege,hole,gewicht,summe,satz,kern,wer,stand,ampel,bekannt,vorschriften,aussicht,einreichen,benenne,ereignis,beschuldige,nachEreignis,zurueck,stehe,naechster,gestanden,gruende,gespuelt,antworte,schlafe,zeile,szeneJetzt,stufenwort,hergestellt,heil,hoechste,ergebniskarte';
+  return vm.runInNewContext(lies('texte.js')+lies('regeln.js')+lies('teilen.js')+`;({${namen}})`,{console,Object,Array,Number,JSON,Math,Set,String});
 };
 // Spielt eine Partie. wahl entscheidet: zettel(s,z)→[w0,w1,'akte'|'weg'], und optional fuehrung, ereignis, ausschuss, lesung, antwort
 const STUMPF={fuehrung:()=>'keiner',ereignis:()=>1,ausschuss:()=>'keiner',lesung:()=>true,antwort:()=>0,letzter:()=>[0,0,'akte']};
