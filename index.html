@@ -4,16 +4,19 @@
 <meta charset="utf-8">
 <!-- Die Seite lädt nur ihre eigenen Dateien und verbietet sich jede Verbindung nach draußen, auch eingeschleuste Skripte und Stile -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; media-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
 <link rel="icon" href="bilder/symbol.svg">
 <title>Verdeckt: ein Plenum-Game</title>
 <meta name="description" content="Satirisches Papierkram-Spiel auf Deutsch: Micha ist verdeckter Ermittler im besetzten Haus. Tagsüber macht er aus harmlosen Leuten Gefährder, nachts spült er ab und wird langsam Teil des Hauses. Im Browser, fürs Handy gemacht.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <!-- Bilder: kolkrabeofdoom, Musik: Linksradikaler Verdachtsfall, beides CC BY-NC-SA 4.0, https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de
      Die Nummer hinter den Dateinamen ist die Version. Sie sorgt dafür, dass nach einem Update niemensch alte und neue Dateien mischt. -->
-<link rel="stylesheet" href="stil.css?v=0.9.0">
-<script src="texte.js?v=0.9.0" defer></script>
-<script src="regeln.js?v=0.9.0" defer></script>
-<script src="oberflaeche.js?v=0.9.0" defer></script>
+<link rel="stylesheet" href="stil.css?v=0.9.1">
+<script src="texte.js?v=0.9.1" defer></script>
+<script src="regeln.js?v=0.9.1" defer></script>
+<script src="klang.js?v=0.9.1" defer></script>
+<script src="geschirr.js?v=0.9.1" defer></script>
+<script src="oberflaeche.js?v=0.9.1" defer></script>
 </head>
 <body>
 <main>
@@ -44,7 +47,7 @@
     <button type="button" id="b-menue" aria-label="Spielregeln, Ton und Startseite"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   </header>
   <p id="a-wort" role="status"></p>
-  <div id="buehne"></div>
+  <div id="buehne" tabindex="-1"></div>
 </section>
 
 <section id="ende" class="view" tabindex="-1" aria-label="Ende"><div class="kunst"></div><div class="inh"></div></section>
@@ -70,7 +73,7 @@
     <h3>Nachts: der Abwasch</h3>
     <p>Wisch die Teller mit dem Finger sauber. Neben dir steht, wer heute am meisten von dir abbekommen hat. Je freundlicher du bist, desto mehr bist du hier zu Hause, und desto schlechter kannst du über diese Person lügen.</p>
     <h3>Und wem gehört das?</h3>
-    <p>Allen. Der Code steht unter der AGPL, Bilder und Musik unter CC BY-NC-SA. Es spielt Linksradikaler Verdachtsfall, und es liegt alles auf <a href="https://github.com/kolkrabeofdoom/Verdeckt---ein-Plenum-Game" target="_blank" rel="noopener">GitHub</a>. Gespeichert wird nur in deinem Browser. Das ist Version 0.9.0, zehn Tage und acht Enden.</p>
+    <p>Allen. Der Code steht unter der AGPL, Bilder und Musik unter CC BY-NC-SA. Es spielt Linksradikaler Verdachtsfall, und es liegt alles auf <a href="https://github.com/kolkrabeofdoom/Verdeckt---ein-Plenum-Game" target="_blank" rel="noopener">GitHub</a>. Gespeichert wird nur in deinem Browser. Das ist Version 0.9.1, zehn Tage und acht Enden.</p>
     <div class="kn"><button type="button" class="go zu">Zurück</button></div>
   </div>
 </dialog>

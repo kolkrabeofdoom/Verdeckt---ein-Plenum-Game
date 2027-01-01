@@ -10,7 +10,7 @@ Vorgeschichte zu [Plenum: das Spiel](https://github.com/kolkrabeofdoom/Plenum). 
 
 ![Startbild, ein Zettel, Kollege K., die Lesung und der letzte Abwasch](bilder/verdeckt.png)
 
-> **Stand:** Version 0.9.0. Alle zehn Tage und alle acht Enden sind spielbar. Für die 1.0 fehlen noch Leute, die es durchspielen und sich beschweren.
+> **Stand:** Version 0.9.1. Alle zehn Tage und alle acht Enden sind spielbar. Für die 1.0 fehlen noch Leute, die es durchspielen und sich beschweren.
 
 ## Spielen
 
@@ -54,12 +54,14 @@ Keine Cookies, keine Statistik, kein Konto. Die Seite lädt nur ihre eigenen Dat
 
 ## Aufbau
 
-Kein Framework, kein Build, keine Abhängigkeiten. Was im Ordner liegt, läuft im Browser.
+Kein Framework, kein Build, keine Abhängigkeiten. Was im Ordner liegt, läuft im Browser, auch ohne Server. Deshalb sind es einfache Skripte und keine Module, die würde der Browser dann nicht laden.
 
 - `texte.js`: Leute, Zettel, Dienstpost, Nachtszenen und Enden. Wer etwas dazuschreiben will, braucht nur diese Datei. Über jedem Abschnitt steht, wie es geht.
 - `regeln.js`: Regeln, Spielstand und ganz oben die Stellschrauben für das Gleichgewicht
-- `oberflaeche.js`, `index.html` und `stil.css`: was mensch sieht, hört und antippt
-- `bilder/`, `schriften/` und `musik/`: Welches Stück wann läuft, steht oben in `oberflaeche.js`. `Linksradikaler-Verdachtsfall-Besetzt.mp3` ist zum Mitnehmen, das Spiel selbst braucht die Datei nicht.
+- `oberflaeche.js`, `index.html` und `stil.css`: was mensch sieht und antippt. Hier wird nur angezeigt, entschieden wird in `regeln.js`.
+- `klang.js`: Geräusche und Musik
+- `geschirr.js`: der Abwasch zum Wischen
+- `bilder/`, `schriften/` und `musik/`: Welches Stück wann läuft, steht in `klang.js`. `Linksradikaler-Verdachtsfall-Besetzt.mp3` ist zum Mitnehmen, das Spiel selbst braucht die Datei nicht.
 - `tests/`: passt auf, dass alles zusammenpasst
 
 ## Tests

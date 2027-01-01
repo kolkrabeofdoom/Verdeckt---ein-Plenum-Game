@@ -2,8 +2,8 @@
 const lade=require('./kern.js'),k=lade(),r=n=>Math.random()*n|0,N=+process.argv[2]||4000,enden={},szenen=new Set(),zettel=new Set(),f=new Set();
 const aus=(...a)=>()=>a[r(a.length)];
 const wahl={zettel:()=>[r(3),r(3),r(3)?'akte':'weg'],fuehrung:aus('keiner','ul','th','ka','hu','mi'),ereignis:aus(0,1),ausschuss:s=>aus('keiner',...k.bekannt(s))(),lesung:()=>r(3)>0,antwort:aus(0,1),letzter:()=>[r(2),0,r(4)?'akte':'weg']};
-/* Wer nur würfelt, fliegt früh raus. Deshalb hält die zweite Hälfte der Partien die Akte in der Mitte und kommt bis zum Plenum. */
-const mitte=(s,z)=>{const offen=s.zettel.filter(x=>!x.wo).length,frei=(68+r(14)-s.akte-s.zettel.filter(x=>x.wo==='akte').reduce((a,x)=>a+k.gewicht(x),0))/offen,st=Math.max(0,Math.min(4,Math.round((frei-(k.ZETTEL[z.id].g??2))/3)+r(3)-1)),a=Math.min(2,Math.max(0,st-r(3)));return[a,Math.min(2,st-a),k.wer(z.id)==='mi'&&(s.punkte.mi||0)>5||r(9)===0?'weg':'akte']};
+/* Wer nur würfelt, fliegt früh raus. Deshalb hält der Rest der Partien die Akte in der Mitte und kommt bis zum Plenum. */
+const mitte=lade.mitte(k);
 const art=[wahl,{...wahl,zettel:mitte},{...wahl,zettel:mitte,ereignis:()=>1,ausschuss:()=>'mi',lesung:()=>true,letzter:()=>[0,0,'akte']},{...wahl,zettel:(s,z)=>s.tag<4?[1,0,'akte']:mitte(s,z)}];
 let staende=[];const phasen=new Set(),gleich=(a,b)=>{try{require('assert').deepStrictEqual(a,b);return true}catch{return false}};
 for(let i=0;i<N;i++){

@@ -10,4 +10,14 @@ const ALT={
   'Tag 3, Schlaf':{...grund,tag:3,phase:'schlaf',fuehrung:'th',zettel:z3.map(id=>({id,w:[1,0],wo:'akte'})),i:0,post,nacht:{szene:1,teller:3,antwort:1},morgen:{...post,mass:[['th',1]]}}
 };
 for(const n in ALT){const h=k.heil(JSON.parse(JSON.stringify(ALT[n])));if(!h){f.push(n+': abgelehnt');continue}try{const s=lade.partie(k,{zettel:()=>[1,0,'akte']},()=>{},h);if(!s.aus)f.push(n+': endet nicht')}catch(e){f.push(n+': '+e.message)}}
-if(f.length){console.log('✗ '+f.join('\n  '));process.exitCode=1}else console.log('Alte Spielstände laufen weiter');
+// Solche Stände hat das Spiel nie gespeichert. Nähme heil() sie an, bliebe die Oberfläche daran hängen.
+const SCHLECHT={
+  'Maßnahme gegen die Katze':{...ALT['Tag 2, Post'],post:{...post,mass:[['ka',1]]}},
+  'Micha liest sich selbst vor':{...ALT['Tag 2, Post'],tag:9,zettel:[],lesung:[{tag:1,id:'mi2',alt:[1,0],w:[1,0],ja:null}]},
+  'Leere Notiz in der Lesung':{...ALT['Tag 2, Post'],tag:9,zettel:[],lesung:[{tag:1,id:'ul1',alt:[0,0],w:[0,0],ja:null}]},
+  'Ausschuss am falschen Tag':{...ALT['Tag 2, Bericht'],phase:'ausschuss'}
+};
+for(const n in SCHLECHT)if(k.heil(JSON.parse(JSON.stringify(SCHLECHT[n]))))f.push(n+': angenommen');
+// Gegenprobe: Dieselbe Lesung mit einer echten Notiz muss gehen
+if(!k.heil({...ALT['Tag 2, Post'],tag:9,zettel:[],lesung:[{tag:1,id:'ul1',alt:[1,0],w:[1,0],ja:null}]}))f.push('Gute Lesung abgelehnt');
+if(f.length){console.log('✗ '+f.join('\n  '));process.exitCode=1}else console.log('Alte Spielstände laufen weiter, unmögliche nicht');

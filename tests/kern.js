@@ -29,3 +29,6 @@ module.exports.partie=(k,wahl,jeder=()=>{},ab)=>{
   }
   return s;
 };
+/* Hält die Akte ungefähr in der Mitte, mit etwas Zufall */
+const r=n=>Math.random()*n|0;
+module.exports.mitte=k=>(s,z)=>{const offen=s.zettel.filter(x=>!x.wo).length,frei=(68+r(14)-s.akte-s.zettel.filter(x=>x.wo==='akte').reduce((a,x)=>a+k.gewicht(x),0))/offen,st=Math.max(0,Math.min(4,Math.round((frei-(k.ZETTEL[z.id].g??2))/3)+r(3)-1)),a=Math.min(2,Math.max(0,st-r(3)));return[a,Math.min(2,st-a),k.wer(z.id)==='mi'&&(s.punkte.mi||0)>5||r(9)===0?'weg':'akte']};

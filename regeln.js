@@ -2,7 +2,8 @@
 /* Regeln und Spielstand, ohne Oberfläche. Die Texte stehen in texte.js, das vorher geladen wird.
    Der Spielstand ist reines JSON und wandert durch die Phasen
    post → bericht → pruefen → (fuehrung) → (ereignis oder ausschuss) → nacht → schlaf → post …
-   Tag 9 geht von der Post zur lesung, Tag 10 hat nur einen Zettel. Am Schluss steht die Phase ende. */
+   Der Lesetag geht von der Post zur lesung, der letzte Tag hat nur einen Zettel. Am Schluss steht die Phase ende.
+   Jeder Schritt prüft selbst, ob er dran ist. Ein Doppeltipp oder ein verspäteter Aufruf tut dann einfach nichts. */
 
 /* ---------- Stellschrauben ---------- */
 const MASS={
@@ -14,7 +15,7 @@ const MASS={
   selbst:9,                /* ab so vielen fahndet Micha nach sich selbst */
   leer:7,                  /* so viele Gefährder, und im Haus ist niemensch mehr */
   fuehrung:12,fuehrungTier:6,fuehrungPunkte:3,
-  verrat:3,verratHeim:12,  /* Ausschuss: jemensch beschuldigen */
+  verrat:3,verratHeim:12,verratAkte:10, /* Ausschuss: jemensch beschuldigen */
   selbstGenannt:8,
   teller:1,besuch:5,       /* Zuhause: pro Teller rauf, pro Maßnahme runter */
   zurueck:3,bestehen:4,    /* Lesung: Satz zurückgenommen oder stehen gelassen */
@@ -24,12 +25,15 @@ const MASS={
   lesung:5                 /* so viele Sätze werden höchstens vorgelesen */
 };
 const VERBOTEN=/gemütlich|lecker|\bnett\b|schön/i;
-const STUFEN=3,PLAETZE=[0,1],TIERE=['hu','ka'];
+const STUFEN=3,TIERE=['hu','ka'];
 
 const klemm=(v,a,b)=>Math.max(a,Math.min(b,v));
 const summe=w=>w[0]+w[1];
 const wer=id=>id.slice(0,2);
 const tagVon=s=>TAGE[s.tag-1];
+const zaehlt=s=>!tagVon(s).lesung&&!tagVon(s).letzter; /* An den letzten beiden Tagen ist egal, wie dick die Akte ist */
+const dran=(s,...phasen)=>phasen.includes(s.phase);
+const ohneBericht=()=>({urteil:null,verstoss:[],mass:[],fehlt:0});
 const bekannt=s=>Object.keys(LEUTE).filter(i=>(LEUTE[i].ab||1)<=s.tag&&i!=='pu');
 const grund=id=>ZETTEL[id].g??MASS.grund;
 const gewicht=z=>grund(z.id)+MASS.stufe*summe(z.w);
@@ -50,25 +54,32 @@ const austeilen=s=>{s.zettel=tagVon(s).leute.map(i=>({id:fassung(s,i,s.tag),w:[0
 
 function neu(){
   const s={v:1,tag:1,phase:'post',akte:MASS.akte,zuhause:MASS.zuhause,punkte:{},vorher:{},nah:[],zettel:[],i:0,archiv:[],weg:[],ruegen:0,
-    post:{urteil:null,verstoss:[],mass:[],fehlt:0},morgen:null,nacht:null,fuehrung:null,antwort:null,verraten:null,gekuendigt:false,lesung:[],aus:null};
+    post:ohneBericht(),morgen:null,nacht:null,fuehrung:null,antwort:null,verraten:null,gekuendigt:false,lesung:[],aus:null};
   austeilen(s);return s;
 }
-const gelesen=s=>{if(tagVon(s).lesung&&s.lesung.length){s.phase='lesung';s.i=0}else if(tagVon(s).lesung){s.morgen={urteil:null,verstoss:[],mass:[],fehlt:0};zurNacht(s)}else s.phase='bericht'};
+function gelesen(s){
+  if(!dran(s,'post'))return;
+  if(!tagVon(s).lesung)s.phase='bericht';
+  else if(s.lesung.length){s.phase='lesung';s.i=0}
+  else{s.morgen=ohneBericht();zurNacht(s)}
+}
 
 /* ---------- Bericht ---------- */
 /* Ein Wort eine Stufe amtlicher. Über Leute, mit denen Micha schon gespült hat, schreibt die Hand das Schlimmste nicht. */
 const hoechste=(s,id)=>s.nah.includes(wer(id))?1:STUFEN-1;
 function tippe(s,platz){
+  if(!dran(s,'bericht'))return;
   const z=s.zettel[s.i],max=hoechste(s,z.id),gesperrt=max<STUFEN-1&&z.w[platz]===max;
   z.w[platz]=gesperrt?0:(z.w[platz]+1)%STUFEN;
   return gesperrt?'hand':'ok';
 }
 function lege(s,wo){
+  if(!dran(s,'bericht'))return;
   s.zettel[s.i].wo=wo;
   const offen=s.zettel.findIndex(z=>!z.wo);
   if(offen>=0)s.i=offen;else if(tagVon(s).letzter)abgeben(s);else s.phase='pruefen';
 }
-const hole=(s,i)=>{s.i=i;s.zettel[i].wo=null;s.phase='bericht'};
+const hole=(s,i)=>{if(!dran(s,'pruefen'))return;s.i=i;s.zettel[i].wo=null;s.phase='bericht'};
 const gemeldet=s=>s.zettel.filter(z=>z.wo==='akte');
 /* So dick wird die Akte, wenn alles so abgegeben wird. Der Zettel auf dem Tisch zählt mit. */
 const aussicht=s=>tagVon(s).letzter?s.akte:s.akte+s.zettel.reduce((a,z,i)=>a+(z.wo==='akte'||s.phase==='bericht'&&i===s.i&&!z.wo?gewicht(z):0),0);
@@ -83,7 +94,7 @@ const PRUEFUNG={
   pruefer:s=>!gemeldet(s).some(z=>wer(z.id)==='kk'),
   quote:s=>hergestellt(s).length>0
 };
-/* Was heute gilt: alles bisherige, ohne Eintagsregeln und ohne abgelöste. Ab Tag 9 gilt nichts mehr. */
+/* Was heute gilt: alles bisherige, ohne Eintagsregeln und ohne abgelöste. An den letzten beiden Tagen gilt nichts mehr. */
 function vorschriften(s){
   if(s.tag>VORSCHRIFTEN.length)return[];
   const l=VORSCHRIFTEN.slice(0,s.tag),weg=l.map(v=>v.statt);
@@ -91,13 +102,13 @@ function vorschriften(s){
 }
 const brauchtFuehrung=s=>vorschriften(s).some(v=>v.p==='fuehrung');
 /* Aus dem Bericht geht es zur Namensfrage oder gleich weiter */
-const einreichen=s=>{if(brauchtFuehrung(s)&&!s.fuehrung)s.phase='fuehrung';else abgeben(s)};
-const benenne=(s,i)=>{s.fuehrung=i;abgeben(s)};
+const einreichen=s=>{if(!dran(s,'pruefen'))return;if(brauchtFuehrung(s)&&!s.fuehrung)s.phase='fuehrung';else abgeben(s)};
+const benenne=(s,i)=>{if(!dran(s,'fuehrung'))return;s.fuehrung=i;abgeben(s)};
 
 function abgeben(s){
   const g=gemeldet(s);let schwere=0;
   for(const z of s.zettel)if(z.wo==='weg')s.weg.push({tag:s.tag,id:z.id,w:[...z.w]});
-  if(tagVon(s).letzter){s.gekuendigt=g.length>0&&summe(g[0].w)===0;s.morgen={urteil:null,verstoss:[],mass:[],fehlt:0};return zurNacht(s)}
+  if(tagVon(s).letzter){s.gekuendigt=g.length>0&&summe(g[0].w)===0;s.morgen=ohneBericht();return zurNacht(s)}
   for(const z of g){schwere+=gewicht(z);plus(s,wer(z.id),summe(z.w));s.archiv.push({tag:s.tag,id:z.id,w:[...z.w]})}
   if(s.fuehrung&&s.fuehrung!=='keiner'){
     schwere+=TIERE.includes(s.fuehrung)?MASS.fuehrungTier:MASS.fuehrung;
@@ -108,7 +119,7 @@ function abgeben(s){
   s.akte=Math.max(0,s.akte+schwere-MASS.ruege*verstoss.length);
   s.morgen={urteil:schwere<20?'duenn':schwere<40?'mittel':'dick',verstoss,fehlt:s.zettel.filter(z=>z.wo==='weg').length,mass:[]};
   if(vorbei(s))return;
-  if(s.tag===8)s.phase='ausschuss';else if(EREIGNISSE[s.tag])s.phase='ereignis';else zurNacht(s);
+  if(tagVon(s).ausschuss)s.phase='ausschuss';else if(EREIGNISSE[s.tag])s.phase='ereignis';else zurNacht(s);
 }
 /* Zu viel ist zu viel, egal woher es kommt */
 function vorbei(s){
@@ -117,15 +128,16 @@ function vorbei(s){
   return true;
 }
 /* Jemensch steht in der Tür und will etwas: erst die Antwort, dann geht es in die Küche */
-function ereignis(s,n){s.antwort=String(n);aendere(s,EREIGNISSE[s.tag].a[n][1])}
+function ereignis(s,n){if(!dran(s,'ereignis')||s.antwort!==null)return;s.antwort=String(n);aendere(s,EREIGNISSE[s.tag].a[n][1])}
 function beschuldige(s,i){
+  if(!dran(s,'ausschuss')||s.antwort!==null)return;
   s.antwort=i;
   if(i==='mi')aendere(s,{heim:MASS.selbstGenannt});
-  else if(i!=='keiner'&&!TIERE.includes(i)){s.verraten=i;aendere(s,{akte:10,heim:-MASS.verratHeim,punkte:{[i]:MASS.verrat}})}
+  else if(i!=='keiner'&&!TIERE.includes(i)){s.verraten=i;aendere(s,{akte:MASS.verratAkte,heim:-MASS.verratHeim,punkte:{[i]:MASS.verrat}})}
 }
-const nachEreignis=s=>{if(!vorbei(s))zurNacht(s)};
+const nachEreignis=s=>{if(dran(s,'ereignis','ausschuss')&&s.antwort!==null&&!vorbei(s))zurNacht(s)};
 
-/* ---------- Tag 9: Die Akte liegt auf dem Küchentisch ---------- */
+/* ---------- Der Lesetag: Die Akte liegt auf dem Küchentisch ---------- */
 /* Von jeder Person der schlimmste Satz, die schlimmsten zuerst. Michas eigene Sätze liest niemensch vor. */
 function auswahl(s){
   const je={};
@@ -133,13 +145,14 @@ function auswahl(s){
   return Object.values(je).sort((a,b)=>summe(b.w)-summe(a.w)).slice(0,MASS.lesung).map(a=>({tag:a.tag,id:a.id,alt:[...a.w],w:[...a.w],ja:null}));
 }
 /* Jetzt macht jeder Tipp ein Wort wieder ein Stück wahrer */
-const zurueck=(s,platz)=>{const e=s.lesung[s.i];if(e.ja===null)e.w[platz]=e.w[platz]>0?e.w[platz]-1:e.alt[platz]};
+const zurueck=(s,platz)=>{if(!dran(s,'lesung'))return;const e=s.lesung[s.i];if(e.ja===null)e.w[platz]=e.w[platz]>0?e.w[platz]-1:e.alt[platz]};
 function stehe(s,ja){
+  if(!dran(s,'lesung'))return false;
   const e=s.lesung[s.i];if(e.ja!==null||ja&&summe(e.w))return false;
   e.ja=ja;if(!ja)e.w=[...e.alt];
   aendere(s,ja?{akte:-MASS.stufe*summe(e.alt),heim:MASS.zurueck}:{heim:-MASS.bestehen});return true;
 }
-function naechster(s){if(s.i<s.lesung.length-1)s.i++;else{s.morgen={urteil:null,verstoss:[],mass:[],fehlt:0};zurNacht(s)}}
+function naechster(s){if(!dran(s,'lesung')||s.lesung[s.i].ja===null)return;if(s.i<s.lesung.length-1)s.i++;else{s.morgen=ohneBericht();zurNacht(s)}}
 const gestanden=s=>s.lesung.filter(e=>e.ja).length;
 
 /* ---------- Nacht ---------- */
@@ -162,8 +175,9 @@ function zeile(s,n){
   const x=szeneJetzt(s),[i,t]=Array.isArray(x.z[n])?x.z[n]:[x.wer,x.z[n]],z=s.zettel.find(z=>z.wo==='akte'&&wer(z.id)===x.wer),w=s.weg[0];
   return[i,t.replace('{satz}',()=>z?kern(z.id,z.w):'').replace('{weg}',()=>w?satz(w.id,w.w):'')];
 }
-function gespuelt(s){if(s.nacht.teller<3){s.nacht.teller++;s.zuhause=klemm(s.zuhause+MASS.teller,0,100)}}
+function gespuelt(s){if(dran(s,'nacht')&&s.nacht.teller<3){s.nacht.teller++;s.zuhause=klemm(s.zuhause+MASS.teller,0,100)}}
 function antworte(s,n){
+  if(!dran(s,'nacht')||s.nacht.teller<3)return;
   const x=szeneJetzt(s),a=x.a[n];
   s.nacht.antwort=n;s.zuhause=klemm(s.zuhause+a[1],0,100);
   if(a[3]&&x.wer!=='ka'&&!s.nah.includes(x.wer))s.nah.push(x.wer);
@@ -171,6 +185,7 @@ function antworte(s,n){
 }
 /* Ein neuer Morgen: Die Akte wird dünner, und was drinsteht, hat Folgen */
 function schlafe(s){
+  if(!dran(s,'schlaf'))return;
   if(tagVon(s).letzter)return schluss(s,s.nacht.antwort===1?'befoerdert':s.weg.length>=MASS.gegenakte?'geheim':gruende(s).length?'raus':'bleib');
   if(tagVon(s).lesung&&s.lesung.length&&!gestanden(s))return schluss(s,'manifest');
   const alt=s.vorher;
@@ -179,9 +194,11 @@ function schlafe(s){
   s.akte=klemm(s.akte-MASS.schwund[s.tag-1],0,100);
   s.zuhause=klemm(s.zuhause-MASS.besuch*s.post.mass.length,0,100);
   if(hergestellt(s).filter(i=>i!=='mi').length>=MASS.leer)return schluss(s,'befoerdert');
-  if(s.akte<=0&&!tagVon(s).lesung&&!tagVon(s).letzter)return schluss(s,'abzug');
+  if(s.akte<=0&&zaehlt(s))return schluss(s,'abzug');
   austeilen(s);s.phase='post';
 }
+/* Reicht die Akte für morgen früh? */
+const morgenZuDuenn=(s,akte)=>s.tag<TAGE.length&&zaehlt({tag:s.tag+1})&&akte<=MASS.schwund[s.tag];
 const schluss=(s,e)=>{s.aus=e;s.phase='ende'};
 /* Was gegen Micha spricht, wenn er fragt, ob er bleiben darf. Nichts davon darf übrig sein. */
 const gruende=s=>[hergestellt(s).filter(i=>i!=='mi').length>1&&'gefaehrder',gestanden(s)<s.lesung.length&&'gestanden',s.verraten&&'verraten',s.zuhause<MASS.daheim&&'heim',!s.gekuendigt&&'gekuendigt'].filter(Boolean);
@@ -197,7 +214,7 @@ function heil(l){
     const nur=(x,erlaubt)=>{if(!erlaubt.includes(x))throw 0;return x},liste=(x,f,max=99)=>{if(!Array.isArray(x)||x.length>max)throw 0;return x.map(f)};
     const person=i=>{if(!o(LEUTE,i))throw 0;return i},punkte=x=>Object.fromEntries(Object.entries(x||{}).map(([i,p])=>[person(i),g(p,0,99)])),w=x=>[g(x[0],0,2),g(x[1],0,2)];
     const zettel=(x,mehr)=>{if(!o(ZETTEL,x.id))throw 0;return{...mehr(x),id:x.id,w:w(x.w)}},alt=x=>zettel(x,y=>({tag:g(y.tag,1,TAGE.length)}));
-    const post=x=>({urteil:nur(x.urteil,[null,'duenn','mittel','dick']),verstoss:liste(x.verstoss,v=>nur(v,Object.keys(PRUEFUNG))),mass:liste(x.mass,m=>[person(m[0]),g(m[1],1,2)]),fehlt:g(x.fehlt,0,9)});
+    const post=x=>({urteil:nur(x.urteil,[null,'duenn','mittel','dick']),verstoss:liste(x.verstoss,v=>nur(v,Object.keys(PRUEFUNG))),mass:liste(x.mass,m=>{if(!o(MASSNAHMEN,m[0]))throw 0;return[m[0],g(m[1],1,2)]}),fehlt:g(x.fehlt,0,9)});
     if(l.v!==1)return null;
     const tag=g(l.tag,1,TAGE.length),t=TAGE[tag-1],phase=nur(l.phase,['post','bericht','pruefen','fuehrung','ereignis','ausschuss','lesung','nacht','schlaf']);
     const s={v:1,tag,phase,akte:z(l.akte,0,100),zuhause:z(l.zuhause,0,100),punkte:punkte(l.punkte),vorher:punkte(l.vorher),nah:[...new Set(liste(l.nah,person))],
@@ -205,12 +222,12 @@ function heil(l){
       archiv:liste(l.archiv,alt),weg:liste(l.weg,alt),
       ruegen:g(l.ruegen,0,99),post:post(l.post),morgen:null,nacht:null,fuehrung:l.fuehrung==null?null:l.fuehrung==='keiner'?'keiner':person(l.fuehrung),
       antwort:null,verraten:l.verraten==null?null:person(l.verraten),gekuendigt:l.gekuendigt===true,
-      lesung:liste(l.lesung||[],x=>({tag:g(x.tag,1,TAGE.length),id:zettel(x,()=>({})).id,alt:w(x.alt),w:w(x.w),ja:nur(x.ja,[null,true,false])}),MASS.lesung),aus:null};
+      lesung:liste(l.lesung||[],x=>{const e={tag:g(x.tag,1,TAGE.length),id:zettel(x,()=>({})).id,alt:w(x.alt),w:w(x.w),ja:nur(x.ja,[null,true,false])};if(!Array.isArray(LESUNG[wer(e.id)])||!summe(e.alt)||e.w.some((v,i)=>v>e.alt[i]))throw 0;return e},MASS.lesung),aus:null};
     if(s.zettel.length!==t.leute.length||s.zettel.some((x,i)=>wer(x.id)!==t.leute[i])||!!s.lesung.length&&!t.lesung&&!t.letzter)return null;
     if(t.lesung?!['post','lesung','nacht','schlaf'].includes(phase):phase==='lesung')return null;
     if(t.letzter&&!['post','bericht','nacht','schlaf'].includes(phase))return null;
     if(phase==='lesung'){if(!s.lesung.length)return null;s.i=g(l.i,0,s.lesung.length-1)}else if(s.zettel.length)s.i=g(l.i,0,s.zettel.length-1);
-    if(phase==='ereignis'&&!EREIGNISSE[tag]||phase==='ausschuss'&&tag!==8||phase==='fuehrung'&&!brauchtFuehrung(s))return null;
+    if(phase==='ereignis'&&!EREIGNISSE[tag]||phase==='ausschuss'&&!t.ausschuss||phase==='fuehrung'&&!brauchtFuehrung(s))return null;
     if(phase==='ereignis'&&l.antwort!=null)s.antwort=nur(l.antwort,['0','1']);
     if(phase==='ausschuss'&&l.antwort!=null)s.antwort=l.antwort==='keiner'?'keiner':nur(l.antwort,bekannt(s));
     if(['ereignis','ausschuss','nacht','schlaf'].includes(phase))s.morgen=post(l.morgen);

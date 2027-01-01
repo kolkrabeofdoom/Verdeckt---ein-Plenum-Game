@@ -26,7 +26,8 @@ pu:{n:'Der Putzplan',k:'P.',s:'hängt hier seit 1997',c:'#ffffff',a:.5,ab:10}
 };
 
 /* ---------- Tage: Titel, wer auf den Zetteln steht, und wer zwischendurch klopft ----------
-   lesung:1 heißt, es gibt keinen Bericht, sondern die Akte liegt auf dem Küchentisch. letzter:1 ist der letzte Bericht, ein einziger Zettel. */
+   lesung:1 heißt, es gibt keinen Bericht, sondern die Akte liegt auf dem Küchentisch. letzter:1 ist der letzte Bericht, ein einziger Zettel.
+   ausschuss:1 heißt, abends sucht das Plenum den Spitzel. Alles andere, was abends passiert, steht bei den EREIGNISSEN. */
 const TAGE=[
   {titel:'Ist besetzt',leute:['ul','th','jo','wi','hu'],klopft:'Es klopft. Thorsten: „Ist besetzt?“ Du sagst ja. Er fragt, ob du das politisch meinst.'},
   {titel:'Toter Briefkasten',leute:['le','th','ul','wi','mi'],klopft:'Es klopft. Jonas: „Brauchst du noch lange?“ Du raschelst mit dem Klopapier. Es klingt nach Arbeit.'},
@@ -35,7 +36,7 @@ const TAGE=[
   {titel:'Feindaufklärung',leute:['an','ar','ma','jo','ul','th'],klopft:'Es klopft. Anna: „Ist Arthur bei dir?“ Kurz darauf klopft Arthur: „Ist Anna bei dir?“'},
   {titel:'Soliparty',leute:['us','do','di','le','wi','mi'],klopft:'Es klopft. Usagi: „Dürfte ich bitte klopfen?“'},
   {titel:'Kollege K.',leute:['kk','th','ul','us','ma','hu'],klopft:'Es klopft. K.: „Ist da besetzt?“ Du: „Ja.“ K.: „Von uns oder von denen?“'},
-  {titel:'Der Ausschuss',leute:['jo','di','an','wi','do','mi'],klopft:'Es klopft nicht. Draußen stehen sie und horchen. Du hörst sie atmen, Thorsten am lautesten.'},
+  {titel:'Der Ausschuss',ausschuss:1,leute:['jo','di','an','wi','do','mi'],klopft:'Es klopft nicht. Draußen stehen sie und horchen. Du hörst sie atmen, Thorsten am lautesten.'},
   {titel:'Auf dem Küchentisch',leute:[],klopft:'',lesung:1},
   {titel:'Das Plenum',leute:['mi'],klopft:'',letzter:1}
 ];
