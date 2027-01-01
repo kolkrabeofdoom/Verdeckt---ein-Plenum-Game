@@ -198,9 +198,9 @@ function antworte(s,n){
   if(a[3]&&x.wer!=='ka'&&!s.nah.includes(x.wer))s.nah.push(x.wer);
   s.phase='schlaf';
 }
+/* Wie brenzlig der Tag war, für die Karte zum Teilen: 0 ruhig, 1 knapp, 2 Gefahr. abends und morgens ist die Dicke der Akte. Zählt sie morgens nicht mehr, ist dünn egal. */
+const brenzlig=(abends,morgens,egal)=>abends>=95||!egal&&morgens<=5?2:abends>=85||!egal&&morgens<=15?1:0;
 /* Ein neuer Morgen: Die Akte wird dünner, und was drinsteht, hat Folgen */
-/* Wie brenzlig der Tag war, für die Karte zum Teilen: 0 ruhig, 1 knapp, 2 Gefahr. abends und morgens ist die Dicke der Akte. */
-const brenzlig=(abends,morgens)=>abends>=95||morgens<=5?2:abends>=85||morgens<=15?1:0;
 function schlafe(s){
   if(!dran(s,'schlaf'))return;
   if(tagVon(s).letzter)return schluss(s,s.nacht.antwort===1?'befoerdert':s.weg.length>=MASS.gegenakte?'geheim':gruende(s).length?'raus':'bleib');
@@ -208,7 +208,7 @@ function schlafe(s){
   const alt=s.vorher;
   s.post={...s.morgen,mass:Object.keys(LEUTE).filter(i=>stand(s,i)>ampel(alt[i]||0)).map(i=>[i,stand(s,i)])};
   s.morgen=null;s.nacht=null;s.tag++;
-  const abends=s.akte;s.akte=klemm(abends-schwund(s,s.tag),0,100);s.tage.push(brenzlig(abends,s.akte));
+  const abends=s.akte;s.akte=klemm(abends-schwund(s,s.tag),0,100);s.tage.push(brenzlig(abends,s.akte,!zaehlt(s)));
   s.zuhause=klemm(s.zuhause-MASS.besuch*s.post.mass.length,0,100);
   if(hergestellt(s).filter(i=>i!=='mi').length>=MASS.leer)return schluss(s,'befoerdert');
   if(s.akte<=0&&zaehlt(s))return schluss(s,'abzug');

@@ -24,17 +24,20 @@ const MUSIK={
   behrens:{datei:'musik/grosseinsatz.mp3',laut:.5,einmal:1}
 };
 const spieler={};let laeuft=null,melde=()=>{};
-/* Jeder Spieler kann an(), aus(sofort) und sagt mit spielt, ob wirklich etwas zu hören ist. Browser erlauben Musik erst nach einem Tippen,
-   deshalb ist „soll spielen“ nicht dasselbe wie „spielt“. */
+/* Jeder Spieler kann an(), aus(sofort,neu) und sagt mit spielt, ob wirklich etwas zu hören ist. Browser erlauben Musik erst nach einem Tippen,
+   deshalb ist „soll spielen“ nicht dasselbe wie „spielt“.
+   neu heißt: Die Lage ist vorbei, ein Stück mit einmal:1 fängt beim nächsten Mal wieder vorn an. Ohne neu ist es nur eine Pause, zum Beispiel weil der Tab verdeckt ist. */
 /* Ganze Lieder spielt der Browser selbst ab */
 function lied(m){
-  const a=Object.assign(new Audio(m.datei),{loop:!m.einmal,volume:m.einmal?m.laut:0});let uhr,soll=false,frei=false,vorbei=false;a.onended=()=>{vorbei=true};
-  const halt=()=>{clearInterval(uhr);a.pause();frei=false;if(m.einmal)a.currentTime=0;a.volume=m.einmal?m.laut:0};
+  const a=Object.assign(new Audio(m.datei),{loop:!m.einmal,volume:m.einmal?m.laut:0});let uhr,soll=false,frei=false,vorbei=false,vorn=false;a.onended=()=>{vorbei=true};
+  const zurueck=()=>{if(m.einmal&&vorn){a.currentTime=0;vorbei=false}vorn=false};
+  const halt=()=>{clearInterval(uhr);a.pause();frei=false;zurueck();a.volume=m.einmal?m.laut:0};
   /* Gezählt statt gemessen: Auf dem iPhone lässt sich die Lautstärke nicht verstellen, und sonst käme das Ausblenden nie an */
   const blende=ziel=>{const von=a.volume;let n=0;clearInterval(uhr);uhr=setInterval(()=>{a.volume=Math.max(0,Math.min(1,von+(ziel-von)*++n/20));if(n<20)return;clearInterval(uhr);if(!soll)halt()},45)};
-  return{get spielt(){return soll&&frei&&(vorbei||!a.paused)},
-    an(){soll=true;vorbei=false;a.play().then(()=>{if(!soll)return halt();const neu=!frei;frei=true;if(neu&&!m.einmal)blende(m.laut);melde()}).catch(()=>{})},
-    aus(sofort){soll=false;vorbei=false;if(sofort||!frei)halt();else blende(0)}};
+  return{get spielt(){return soll&&(vorbei||frei&&!a.paused)},
+    /* Wer zurückkommt, während das Stück noch ausklingt, blendet es wieder auf */
+    an(){soll=true;if(vorn)halt();if(vorbei)return;a.play().then(()=>{if(!soll)return halt();frei=true;if(!m.einmal)blende(m.laut);melde()}).catch(()=>{})},
+    aus(sofort,neu){soll=false;if(neu)vorn=!!m.einmal;if(sofort||!frei)halt();else blende(0)}};
 }
 /* Schleifen laufen über Web Audio, denn nur das springt ohne Lücke zurück. Ohne Server oder ohne Web Audio spielt der Browser sie wie ein Lied. */
 function schleife(m){
@@ -52,16 +55,17 @@ function schleife(m){
       holt??=fetch(m.datei).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>ac.decodeAudioData(b)).then(b=>{klang=b}).catch(notfalls);
       holt.then(los);
     },
-    aus(sofort){
-      soll=false;if(ersatz)return ersatz.aus(sofort);if(!quelle)return;
+    aus(sofort,neu){
+      soll=false;if(ersatz)return ersatz.aus(sofort,neu);if(!quelle)return;
       const t=ac.currentTime,d=sofort?.03:.9;g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(.0001,t+d);quelle.stop(t+d);quelle=null;
     }};
 }
 /* Spielt das Stück zur Lage. Darf beliebig oft gerufen werden, ohne Lage ist Pause. */
+let zuletzt=null; /* die Lage vom letzten Aufruf, auch wenn gerade nichts zu hören war */
 function musik(lage){
   const still=leise||document.hidden,l=!still&&MUSIK[lage]?lage:null;
-  if(laeuft&&laeuft!==l)spieler[laeuft].aus(still);
-  laeuft=l;
+  if(zuletzt!==lage)spieler[zuletzt]?.aus(still,true);else if(laeuft&&!l)spieler[laeuft].aus(true);
+  zuletzt=lage;laeuft=l;
   if(l){spieler[l]??=MUSIK[l].bis?schleife(MUSIK[l]):lied(MUSIK[l]);if(!spieler[l].spielt)spieler[l].an()}
   melde();
 }

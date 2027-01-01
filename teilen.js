@@ -20,16 +20,21 @@ function teilkarte(kiste,karte,bild,name){
   const geben=neu('button','go','Bild weitergeben',()=>navigator.share({files:[datei]}).catch(e=>{if(e.name!=='AbortError')hinweis.textContent='Weitergeben geht hier nicht. Speichern vielleicht.'}));
   const sichern=neu('button','go alt','Bild speichern',()=>{const a=document.createElement('a'),u=URL.createObjectURL(datei);a.href=u;a.download=datei.name;a.click();setTimeout(()=>URL.revokeObjectURL(u),9e3)});
   async function male(){
-    const n=++lauf;datei=null;geben.hidden=sichern.hidden=true;hinweis.textContent='';
+    const n=++lauf;let gemalt=false;datei=null;geben.hidden=sichern.hidden=true;hinweis.textContent='';
     try{
       const c=await bild(offen);if(n!==lauf)return;
-      c.setAttribute('role','img');c.setAttribute('aria-label','Das Ergebnis als Bild. '+karte(offen).split('\n\n')[0]);platz.replaceChildren(c);
-      const b=await new Promise(f=>c.toBlob(f,'image/png'));if(n!==lauf||!b)return;
+      c.setAttribute('role','img');c.setAttribute('aria-label','Das Ergebnis als Bild. '+karte(offen).split('\n\n')[0]);platz.replaceChildren(c);gemalt=true;
+      const b=await new Promise(f=>c.toBlob(f,'image/png'));if(n!==lauf)return;if(!b)throw Error('keine Datei');
       datei=new File([b],name+'.png',{type:'image/png'});sichern.hidden=false;geben.hidden=!navigator.canShare?.({files:[datei]});
-    }catch{if(n===lauf)hinweis.textContent=platz.firstChild?'Ohne Server lässt sich das Bild nicht speichern. Ein Screenshot geht immer.':'Das Bild wollte nicht. Vielleicht fehlt das Netz.'}
+    }catch(e){
+      if(n!==lauf)return;
+      /* Ist das neue Bild schon gemalt, fehlt nur die Datei. Direkt von der Festplatte geöffnet, verbietet der Browser sie. */
+      if(gemalt)hinweis.textContent=(e.name==='SecurityError'?'Ohne Server lässt sich das Bild nicht speichern.':'Speichern klappt hier nicht.')+' Ein Screenshot geht immer.';
+      else{platz.replaceChildren();hinweis.textContent='Das Bild wollte nicht. Vielleicht fehlt das Netz.'}
+    }
   }
   const zeigen=neu('button','go alt','Als Bild',()=>{rahmen.hidden=!rahmen.hidden;zeigen.setAttribute('aria-expanded',!rahmen.hidden);if(!rahmen.hidden)male()});
   zeigen.setAttribute('aria-expanded','false');rahmen.hidden=true;knoepfe.append(geben,sichern);rahmen.append(platz,hinweis,knoepfe);
-  const mal=()=>{const t=karte(offen);feld.textContent=t;bsky.href='https://bsky.app/intent/compose?text='+encodeURIComponent(t);ende.textContent=offen?'Ende schwärzen':'Ende verraten';kopie.textContent='Kopieren';if(!rahmen.hidden)male()};
+  const mal=()=>{const t=karte(offen);feld.textContent=t;bsky.href='https://bsky.app/intent/compose?text='+encodeURIComponent(t);ende.textContent=offen?'Ende schwärzen':'Ende verraten';kopie.textContent='Kopieren';weiter.textContent='Weitergeben';if(!rahmen.hidden)male()};
   weiter.hidden=!navigator.share;reihe.append(bsky,weiter,kopie,zeigen,ende);kiste.replaceChildren(feld,reihe,rahmen);mal();
 }

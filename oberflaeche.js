@@ -68,11 +68,15 @@ $('tuer').addEventListener('click',()=>{
 let view='start';
 const lage=()=>view==='ende'&&KLANG.kennt(S?.aus)?S.aus:view!=='spiel'?'titel':$('spiel').dataset.welt==='haus'?'nacht':'tag';
 const musik=()=>KLANG.musik(lage());
+/* Ein Doppeltipp darf nicht schon den Knopf treffen, der gerade erst unter dem Finger aufgetaucht ist. Tastatur und Screenreader (detail 0) warten nicht. */
+let frisch=-1e9;
+const neuesBild=()=>{frisch=performance.now()};
+addEventListener('click',e=>{if(e.detail&&performance.now()-frisch<300){e.preventDefault();e.stopPropagation()}},true);
 /* Verzögertes gilt nur, wenn inzwischen niemensch woanders hingegangen ist */
 let schritt=0;
 const spaeter=(f,ms)=>{const n=++schritt;setTimeout(()=>{if(n===schritt&&view==='spiel')f()},ms)};
 function zeig(v){
-  schritt++;fort=false;$('spiel').classList.remove('dunkel');view=v;for(const i of ['start','spiel','ende'])$(i).classList.toggle('on',i===v);
+  schritt++;fort=false;gesagt='';neuesBild();$('spiel').classList.remove('dunkel');view=v;for(const i of ['start','spiel','ende'])$(i).classList.toggle('on',i===v);
   if(v==='start')startbild();
   musik();
   $(v).focus({preventScroll:true});
@@ -87,12 +91,12 @@ function startbild(){
 $('stufe').innerHTML=Object.keys(GRADE).map(i=>`<button type="button" data-st="${i}">${GRADE[i].n}</button>`).join('');
 for(const b of $('stufe').children)b.onclick=()=>{M.st=b.dataset.st;merk();KLANG.tippen();startbild()};
 $('r-stufen').innerHTML=Object.values(GRADE).map(g=>`<div><dt>${g.n}</dt><dd>${g.r}</dd></div>`).join('');
-const auf=d=>{if(!d.open)d.showModal();d.scrollTop=0};
+const auf=d=>{neuesBild();if(!d.open)d.showModal();d.scrollTop=0};
 const buehne=$('buehne');
 /* Baut die Bühne neu auf. welt: amt (Klo) oder haus (Küche) */
 function baue(welt,klasse,html){
   const wo=buehne.contains(document.activeElement)?document.activeElement.id:null;
-  $('spiel').dataset.welt=welt;delete $('spiel').dataset.zeigt;buehne.className=klasse;buehne.innerHTML=html;buehne.scrollTop=0;balken(buehne);anzeigen();musik();
+  $('spiel').dataset.welt=welt;delete $('spiel').dataset.zeigt;buehne.className=klasse;buehne.innerHTML=html;buehne.scrollTop=0;neuesBild();balken(buehne);anzeigen();musik();
   /* Tastatur und Screenreader bleiben beim selben Knopf oder fangen oben auf der Bühne an */
   if(wo!==null)(wo&&$(wo)||buehne).focus({preventScroll:true});
 }
@@ -165,15 +169,23 @@ const wort=(z,p)=>ZETTEL[z.id].w[p][z.w[p]];
 const woerter=(z,fest)=>ZETTEL[z.id].t.replace(/\{([01])\}/g,(_,p)=>`<span class="wort s${z.w[p]}${fest?' fest"':`" role="button" tabindex="0" data-p="${p}"`}>${wort(z,p)}</span>`);
 function antippbar(f){for(const w of buehne.querySelectorAll('.wort[data-p]')){const t=()=>f(w,+w.dataset.p);w.onclick=t;w.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();t()}}}}
 let gesagt='',fort=false;
+/* Nach dem zweiten Zettel klopft es. Hat Foucault da gerade etwas Besonderes gefunden, klopft es einen Zettel später. geklopftBei merkt sich, wo das war. */
+const BESONDERES=[...Object.values(SAGT.fremd),KICKER.danach];
+let geklopftBei={};
+function klopfText(n){
+  const t=TAGE[S.tag-1].klopft,da=geklopftBei[S.tag]??n;
+  if(!t||n<2||n>3||da!==n||BESONDERES.includes(gesagt))return'';
+  geklopftBei[S.tag]=n;return t;
+}
 function bericht(){
   const z=S.zettel[S.i],i=wer(z.id),st=stand(S,i),erledigt=S.zettel.filter(x=>x.wo).length,letzter=TAGE[S.tag-1].letzter;
-  const klopft=erledigt===2&&!gesagt;
-  const tipp=letzter?SAGT.letzter:gesagt||(klopft?TAGE[S.tag-1].klopft:S.tag===1&&erledigt<2&&!blind()?summe(z.w)?SAGT.tipp2:SAGT.tipp:'');
+  const klopft=klopfText(erledigt);
+  const tipp=letzter?SAGT.letzter:klopft||gesagt||(S.tag===1&&erledigt<2&&!blind()?summe(z.w)?SAGT.tipp2:SAGT.tipp:'');
   baue('amt','bericht',`<div class="wand">${klebe()}${katze('lugt')}</div>
   <div class="brett"><article id="zettel"><div class="foto">${kopf(i,st)}<div><h2>${LEUTE[i].n}</h2><p>${st?'Akte: '+SAGT.stufen[st]:LEUTE[i].s}</p></div>${letzter?'':`<small>${erledigt+1} von ${S.zettel.length}</small>`}</div><p class="satz${satz(z.id,[2,2]).length>82?' lang':''}">${woerter(z)}</p><b id="druck" aria-hidden="true"></b></article></div>
   <p id="tipp" role="status">${tipp}</p>
   <div class="leiste zwei"><button type="button" class="go alt" id="b-weg">Ins Katzenklo</button><button type="button" class="go rot" id="b-akt">${letzter?'Abschicken':'In den Bericht'}</button></div>`);
-  if(klopft)KLANG.klopfen();gesagt='';
+  if(klopft&&!TAGE[S.tag-1].stumm)KLANG.klopfen();gesagt='';
   $('b-weg').onclick=()=>ab('weg');$('b-akt').onclick=()=>ab('akte');
   antippbar(spitzZu);ziehen($('zettel'),ab);
 }
@@ -202,23 +214,25 @@ let streu=0,ablage=null; /* ablage: wohin Wischen und Pfeiltasten gerade führen
 function ab(wo){
   if(fort||S.phase!=='bericht'||!$('zettel'))return;fort=true;
   const e=$('zettel'),d=$('druck');d.textContent=wo==='akte'?'Erfasst':'Nie passiert';d.className=wo;e.style.transition='';e.style.transform='';
-  if(wo==='akte')KLANG.stempel();else{KLANG.streu();gesagt=SAGT.fremd[imKlo()+1]||SAGT.katze[streu++%SAGT.katze.length]}
+  if(wo==='akte')KLANG.stempel();else KLANG.streu();
   q('.lugt').classList.add('da');
   setTimeout(()=>e.classList.add('fort',wo),ruhig.matches?0:380);
-  spaeter(()=>{fort=false;lege(S,wo);weiter()},ruhig.matches?350:680);
+  spaeter(()=>{fort=false;lege(S,wo);if(wo==='weg')gesagt=SAGT.fremd[imKlo()]||SAGT.katze[streu++%SAGT.katze.length];weiter()},ruhig.matches?350:680);
 }
 /* Wischen. Ein kurzer Tipp auf ein Wort bleibt ein Tipp, erst nach ein paar Pixeln hängt der Zettel am Finger. */
 let gezogen=false;
 function ziehen(e,f){
   let z=null;ablage=f;
-  e.onpointerdown=p=>{if(z)return;gezogen=false;if(!fort&&!p.button)z={id:p.pointerId,x:p.clientX,dx:0}};
+  e.onpointerdown=p=>{if(z&&z.id!==p.pointerId)return;gezogen=false;z=null;if(!fort&&!p.button)z={id:p.pointerId,x:p.clientX,dx:0}};
   e.onpointermove=p=>{
-    if(!z||p.pointerId!==z.id)return;z.dx=p.clientX-z.x;
-    if(!gezogen){if(Math.abs(z.dx)<10)return;gezogen=true;e.setPointerCapture(z.id);e.style.transition='none'}
+    if(!z||p.pointerId!==z.id)return;
+    if(!p.buttons){if(!gezogen)z=null;return} /* Die Maus wurde draußen losgelassen */
+    z.dx=p.clientX-z.x;
+    if(!gezogen){if(Math.abs(z.dx)<10)return;gezogen=true;try{e.setPointerCapture(z.id)}catch{}e.style.transition='none'}
     e.style.transform=`translateX(${z.dx}px) rotate(${z.dx*.04}deg)`;
     const d=$('druck');d.className=(z.dx>0?'akte':'weg')+' halb';d.textContent=z.dx>0?'Erfasst':'Nie passiert';d.style.opacity=klemm((Math.abs(z.dx)-20)/70,0,1);
   };
-  e.onpointerup=e.onpointercancel=p=>{
+  e.onpointerup=e.onpointercancel=e.onlostpointercapture=p=>{
     if(!z||p.pointerId!==z.id)return;const dx=z.dx,ok=gezogen&&p.type==='pointerup'&&Math.abs(dx)>Math.min(100,e.offsetWidth*.28);z=null;
     setTimeout(()=>gezogen=false);
     if(!gezogen)return;const d=$('druck');d.style.opacity='';
@@ -315,6 +329,7 @@ function aktenHtml(){
   (l.length?`<ul class="mappen">${l.map(i=>{const st=stand(S,i);return `<li class="st${st}">${kopf(i,st)}<div><h3>${i==='mi'?'Kollege M.':LEUTE[i].n}</h3><b class="stufe">${SAGT.stufen[st]}</b>${S.archiv.filter(a=>wer(a.id)===i).map(a=>`<p>Tag ${a.tag}: ${satz(a.id,a.w)}</p>`).join('')}</div></li>`}).join('')}</ul>`:'<p>Noch ist die Akte leer. Alle hier sind nur Leute.</p>');
 }
 $('b-akte').onclick=()=>{const d=q('#akten .inh');d.innerHTML=`<h2>Die Akte</h2>${aktenHtml()}<div class="kn"><button type="button" class="go zu">Zuklappen</button></div>`;balken(d);KLANG.papier();auf($('akten'))};
+for(const d of ['akten','regeln','sammlung'])$(d).addEventListener('close',neuesBild);
 for(const d of ['akten','regeln','sammlung'])$(d).addEventListener('click',e=>{if(e.target.closest('.zu')||e.target===$(d))$(d).close()});
 
 /* ---------- Ende ---------- */
@@ -349,9 +364,9 @@ function ende(){
 }
 
 /* ---------- Knöpfe ---------- */
-const beginne=()=>{S=neu(M.st);sitzt=false;gesagt='';fort=false;weiter()};
+const beginne=()=>{S=neu(M.st);sitzt=false;gesagt='';fort=false;geklopftBei={};weiter()};
 $('b-los').onclick=()=>{if(S&&!S.aus)weiter();else beginne()};
-$('b-vorn').onclick=e=>{const b=e.currentTarget;if(b.dataset.sicher){S=null;merk();startbild();$('b-los').focus()}else{b.dataset.sicher=1;b.textContent='Wirklich?'}};
+$('b-vorn').onclick=e=>{const b=e.currentTarget;if(b.dataset.sicher){S=null;merk();startbild();$('b-los').focus()}else{b.dataset.sicher=1;b.textContent='Wirklich?';neuesBild()}};
 /* Drei Zustände: an, aus, und „an, aber der Browser wartet noch auf ein Antippen“. Im dritten schaltet der Knopf nichts aus, sondern die Musik ein. */
 let tonstand;
 function tonwort(){

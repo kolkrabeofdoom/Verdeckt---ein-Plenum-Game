@@ -15,6 +15,8 @@ for(let i=0;i<300;i++)lade.partie(k,{zettel:lade.mitte(k),ausschuss:()=>'mi',ere
 // Mit Durchschlag wird ein Wort nur noch schlimmer, in allen anderen Dienstgraden steht beim dritten Mal wieder die Wahrheit da
 for(const st in k.STUFEN){const t=k.neu(st);k.gelesen(t);for(let i=0;i<3;i++)k.tippe(t,0);if(t.zettel[0].w[0]!==(k.STUFEN[st].fest?2:0))f.add('Dreimal tippen stimmt nicht: '+st)}
 {const t=k.neu('fest');t.tag=k.TAGE.length;t.phase='bericht';t.zettel=[{id:'mi10',w:[2,0],wo:null}];k.tippe(t,0);if(t.zettel[0].w[0])f.add('Der letzte Satz muss immer wahr werden können')}
+// Die Karte zum Teilen: Am Lesetag ist egal, wie dünn die Akte ist, davor nicht
+for(const [tag,soll] of [[7,1],[8,0]]){const t=k.neu('plan');t.tag=tag;t.phase='schlaf';t.akte=k.MASS.schwund[tag]+10;t.morgen={urteil:null,verstoss:[],mass:[],fehlt:0};t.nacht={szene:0,teller:3,antwort:0};k.schlafe(t);if(t.tage.at(-1)!==soll)f.add(`Tag ${tag} mit dünner Akte am Morgen: ${t.tage.at(-1)} statt ${soll}`)}
 for(const p of Object.keys(SCHRITTE))if(![...gesehen].some(x=>x.startsWith(p)))f.add('Phase nie erreicht: '+p);
 console.log(`${gesehen.size} Zustände, ${alle.length} Schritte`);
 if(f.size){console.log('✗ '+[...f].join('\n  '));process.exitCode=1}else console.log('Kein Schritt zur falschen Zeit');

@@ -10,7 +10,7 @@ Vorgeschichte zu [Plenum: das Spiel](https://github.com/kolkrabeofdoom/Plenum). 
 
 ![Startbild, ein Zettel, Kollege K., die Lesung und der letzte Abwasch](bilder/verdeckt.png)
 
-> **Stand:** Version 1.2. Der Einsatz gilt als abgeschlossen, das Klo bleibt besetzt. Wer über etwas stolpert, schreibt es bitte als [Issue](https://github.com/kolkrabeofdoom/Verdeckt---ein-Plenum-Game/issues) auf. Amtliche Wörter sind nicht nötig.
+> **Stand:** Version 1.2.1. Der Einsatz gilt als abgeschlossen, das Klo bleibt besetzt. Wer über etwas stolpert, schreibt es bitte als [Issue](https://github.com/kolkrabeofdoom/Verdeckt---ein-Plenum-Game/issues) auf. Amtliche Wörter sind nicht nötig.
 
 ## Spielen
 
@@ -87,7 +87,7 @@ Kein Framework, kein Build, keine Abhängigkeiten. Was im Ordner liegt, läuft i
 Nötig ist nur Node.js, keine weiteren Pakete.
 
 ```sh
-npm test          # Dateien, Texte und Sprache, 4000 Zufallspartien, 4000 zerstörte Spielstände, Gleichgewicht
+npm test          # Dateien, Texte und Sprache, Musik, 4000 Zufallspartien, 4000 zerstörte Spielstände, Gleichgewicht
 npm run balance   # Wie Partien je nach Spielweise ausgehen, und ob jedes Ende erreichbar ist
 ```
 

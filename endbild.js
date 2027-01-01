@@ -10,7 +10,6 @@ const schief=(g,x,y,w,f)=>{g.save();g.translate(x,y);g.rotate(w*Math.PI/180);f()
 const kasten=(g,x,y,b,h,farbe,rand=0,schatten=0)=>{if(schatten){g.fillStyle='#17131a33';g.fillRect(x+schatten,y+schatten,b,h)}if(rand){g.fillStyle=TINTE;g.fillRect(x-rand,y-rand,b+2*rand,h+2*rand)}g.fillStyle=farbe;g.fillRect(x,y,b,h)};
 /* Setzt die größte Schrift zwischen klein und gross, die in die Breite passt, und sagt, wie groß sie wurde */
 const passend=(g,t,schnitt,familie,gross,breite,klein=16)=>{let n=gross;for(;;n-=2){g.font=`${schnitt} ${n}px ${familie}`;if(n<=klein||g.measureText(t).width<=breite)return n}};
-const zeilen=(g,t,breite)=>{const r=[];let z='';for(const w of t.split(' ')){const v=z?z+' '+w:w;if(z&&g.measureText(v).width>breite){r.push(z);z=w}else z=v}r.push(z);return r};
 /* Figur in einen Kasten stellen, unten bündig und mittig */
 const figur=(g,b,x,y,breite,hoehe)=>{const m=Math.min(breite/b.width,hoehe/b.height);const x0=x+(breite-b.width*m)/2,y0=y+hoehe-b.height*m;g.drawImage(b,x0,y0,b.width*m,b.height*m);
   /* Foucaults Pupillen bewegen sich im Spiel und fehlen deshalb in der Bilddatei */

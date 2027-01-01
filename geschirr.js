@@ -79,7 +79,7 @@ function geschirr(c,knopf,{art,n,nr,saetze,sauber,nochmal}){
   const ort=e=>{const b=c.getBoundingClientRect();return[(e.clientX-b.left)*g/b.width,(e.clientY-b.top)*g/b.height]};
   c.onpointerdown=e=>{if(fertig||zeiger!==null||e.button)return;zeiger=e.pointerId;try{c.setPointerCapture(e.pointerId)}catch{}alt=null;wisch(e)};
   c.onpointermove=e=>{if(e.pointerId===zeiger)wisch(e);else if(zeiger===null&&art==='licht'&&!fertig){licht=ort(e);mal()}};
-  c.onpointerup=c.onpointercancel=e=>{if(e.pointerId===zeiger)alt=zeiger=null};
+  c.onpointerup=c.onpointercancel=c.onlostpointercapture=e=>{if(e.pointerId===zeiger)alt=zeiger=null};
   function wisch(e){
     if(fertig)return;const p=licht=ort(e),von=alt||p,w=Math.hypot(p[0]-von[0],p[1]-von[1]),z=Math.max(1,Math.ceil(w/(g*.04)));
     for(let i=1;i<=z;i++)lappen(von[0]+(p[0]-von[0])*i/z,von[1]+(p[1]-von[1])*i/z);
